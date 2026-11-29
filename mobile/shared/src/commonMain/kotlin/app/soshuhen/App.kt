@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.soshuhen.core.AppGraph
 import app.soshuhen.core.Platform
+import app.soshuhen.ui.LocalServerUrl
 import kotlinx.coroutines.flow.StateFlow
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
@@ -61,48 +63,53 @@ fun App(
         // A sentinel distinguishes "not read yet" from "nothing saved", so a
         // returning user never sees onboarding flash before the shell.
         val saved by graph.store.saved.collectAsState(initial = Loading)
-        Scaffold { padding ->
-            Box(Modifier.fillMaxSize().padding(padding)) {
-                when (saved) {
-                    Loading -> Unit
-                    null -> {
-                        val model = viewModel { OnboardingViewModel(graph.scanner, graph.probe, graph.network, graph.store) }
-                        LaunchedEffect(Unit) { model.onShown() }
-                        OnboardingScreen(model)
-                    }
-                    else -> {
-                        val setup = viewModel { SetupViewModel(graph.store, platform, graph.folder) }
-                        val ready by setup.ready.collectAsState()
-                        val step by setup.step.collectAsState()
-                        when {
-                            !ready -> Unit
-                            // The shell does not open without a folder: every screen
-                            // after this one assumes there is somewhere to copy to.
-                            step != null -> SetupScreen(setup)
-                            else -> {
-                                val profiles = viewModel {
-                                    ProfilesViewModel(
-                                        graph.session.api,
-                                        graph.session.atHome,
-                                        graph.session.located,
-                                        graph.session.profileKey,
-                                        graph.store,
-                                        graph.local,
-                                    )
-                                }
-                                val route by profiles.route.collectAsState()
-                                val people by profiles.state.collectAsState()
-                                when (val r = route) {
-                                    StartRoute.Deciding -> Unit
-                                    StartRoute.Picker -> ProfilePickerScreen(profiles)
-                                    is StartRoute.Open -> {
-                                        // Keyed by profile, so every screen's state starts over as the new person.
-                                        key(r.key) {
-                                            MainShell(
-                                                graph, platform, appVersion, importNow, requestedSeries, onRequestHandled,
-                                                profile = people.profiles.firstOrNull { it.key() == r.key },
-                                                onSwitchProfile = profiles::switchProfile.takeIf { people.profiles.size > 1 },
-                                            )
+        // Character avatars are fetched from the server this phone reads from; the
+        // picker and PIN pad sit above the shell, so it is provided here.
+        val server by graph.session.api.collectAsState()
+        CompositionLocalProvider(LocalServerUrl provides server?.baseUrl) {
+            Scaffold { padding ->
+                Box(Modifier.fillMaxSize().padding(padding)) {
+                    when (saved) {
+                        Loading -> Unit
+                        null -> {
+                            val model = viewModel { OnboardingViewModel(graph.scanner, graph.probe, graph.network, graph.store) }
+                            LaunchedEffect(Unit) { model.onShown() }
+                            OnboardingScreen(model)
+                        }
+                        else -> {
+                            val setup = viewModel { SetupViewModel(graph.store, platform, graph.folder) }
+                            val ready by setup.ready.collectAsState()
+                            val step by setup.step.collectAsState()
+                            when {
+                                !ready -> Unit
+                                // The shell does not open without a folder: every screen
+                                // after this one assumes there is somewhere to copy to.
+                                step != null -> SetupScreen(setup)
+                                else -> {
+                                    val profiles = viewModel {
+                                        ProfilesViewModel(
+                                            graph.session.api,
+                                            graph.session.atHome,
+                                            graph.session.located,
+                                            graph.session.profileKey,
+                                            graph.store,
+                                            graph.local,
+                                        )
+                                    }
+                                    val route by profiles.route.collectAsState()
+                                    val people by profiles.state.collectAsState()
+                                    when (val r = route) {
+                                        StartRoute.Deciding -> Unit
+                                        StartRoute.Picker -> ProfilePickerScreen(profiles)
+                                        is StartRoute.Open -> {
+                                            // Keyed by profile, so every screen's state starts over as the new person.
+                                            key(r.key) {
+                                                MainShell(
+                                                    graph, platform, appVersion, importNow, requestedSeries, onRequestHandled,
+                                                    profile = people.profiles.firstOrNull { it.key() == r.key },
+                                                    onSwitchProfile = profiles::switchProfile.takeIf { people.profiles.size > 1 },
+                                                )
+                                            }
                                         }
                                     }
                                 }
