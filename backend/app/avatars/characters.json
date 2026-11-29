@@ -3,60 +3,6 @@
   "source": "AniList",
   "series": [
     {
-      "anilist_id": 105778,
-      "title": "Chainsaw Man",
-      "characters": [
-        {
-          "key": "char-137080",
-          "anilist_id": 137080,
-          "name": "Makima",
-          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b137080-UHcynYNjb5ZU.png"
-        },
-        {
-          "key": "char-130102",
-          "anilist_id": 130102,
-          "name": "Denji",
-          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b130102-FO1VHNnEnLlB.png"
-        },
-        {
-          "key": "char-137079",
-          "anilist_id": 137079,
-          "name": "Power",
-          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b137079-6yLEUYR3bmpr.png"
-        },
-        {
-          "key": "char-137081",
-          "anilist_id": 137081,
-          "name": "Aki Hayakawa",
-          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b137081-TSrUR3mUJL6r.png"
-        },
-        {
-          "key": "char-282389",
-          "anilist_id": 282389,
-          "name": "Asa Mitaka",
-          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b282389-Mr4vAa8Du2Jx.jpg"
-        },
-        {
-          "key": "char-282872",
-          "anilist_id": 282872,
-          "name": "Yoru",
-          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b282872-taoHfD0JGiZG.jpg"
-        },
-        {
-          "key": "char-148740",
-          "anilist_id": 148740,
-          "name": "Reze",
-          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b148740-ceAibPxLW8rR.png"
-        },
-        {
-          "key": "char-170266",
-          "anilist_id": 170266,
-          "name": "Pochita",
-          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b170266-bBXPkNJnd3mg.png"
-        }
-      ]
-    },
-    {
       "anilist_id": 105398,
       "title": "Solo Leveling",
       "characters": [
@@ -161,60 +107,6 @@
           "anilist_id": 129571,
           "name": "Yuuta Okkotsu",
           "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b129571-GHJk7gviHOOw.jpg"
-        }
-      ]
-    },
-    {
-      "anilist_id": 30002,
-      "title": "Berserk",
-      "characters": [
-        {
-          "key": "char-422",
-          "anilist_id": 422,
-          "name": "Guts",
-          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b422-XTaiTuvRohsV.png"
-        },
-        {
-          "key": "char-424",
-          "anilist_id": 424,
-          "name": "Griffith",
-          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b424-Jfrsf8I7zBps.png"
-        },
-        {
-          "key": "char-423",
-          "anilist_id": 423,
-          "name": "Casca",
-          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b423-AmVFCaJJOBsc.png"
-        },
-        {
-          "key": "char-5060",
-          "anilist_id": 5060,
-          "name": "Puck",
-          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b5060-PWn2hc2nBy9J.jpg"
-        },
-        {
-          "key": "char-7857",
-          "anilist_id": 7857,
-          "name": "Farnese de Vandimion",
-          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b7857-W7WpcGlw2aeH.png"
-        },
-        {
-          "key": "char-7864",
-          "anilist_id": 7864,
-          "name": "Schierke",
-          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b7864-GYAwPktajKmt.png"
-        },
-        {
-          "key": "char-5059",
-          "anilist_id": 5059,
-          "name": "Serpico",
-          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b5059-wWVkoasyfJNk.png"
-        },
-        {
-          "key": "char-7859",
-          "anilist_id": 7859,
-          "name": "Isidro",
-          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b7859-ThWoSQUjRlKU.png"
         }
       ]
     },
@@ -1079,6 +971,238 @@
           "anilist_id": 134328,
           "name": "Maki Shijo",
           "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b134328-s3cEgqb5MEbh.png"
+        }
+      ]
+    },
+    {
+      "anilist_id": 132029,
+      "title": "Dandadan",
+      "characters": [
+        {
+          "key": "char-222594",
+          "anilist_id": 222594,
+          "name": "Momo Ayase",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b222594-24Jn7qlI5spH.png"
+        },
+        {
+          "key": "char-245466",
+          "anilist_id": 245466,
+          "name": "Aira Shiratori",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b245466-rd5I5mchZ3bv.png"
+        },
+        {
+          "key": "char-222593",
+          "anilist_id": 222593,
+          "name": "Ken Takakura",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b222593-qBqUvpodooAI.png"
+        },
+        {
+          "key": "char-258506",
+          "anilist_id": 258506,
+          "name": "Jin Enjouji",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b258506-mMMInKyQq7ib.png"
+        },
+        {
+          "key": "char-289256",
+          "anilist_id": 289256,
+          "name": "Vamola",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b289256-HEnb2zsSwsrF.png"
+        },
+        {
+          "key": "char-234824",
+          "anilist_id": 234824,
+          "name": "Seiko Ayase",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b234824-i3s64ueaBqGq.png"
+        },
+        {
+          "key": "char-239956",
+          "anilist_id": 239956,
+          "name": "Turbo Babaa",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b239956-Fok0Pl3rNOEL.png"
+        },
+        {
+          "key": "char-309809",
+          "anilist_id": 309809,
+          "name": "Jashi",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b309809-HHGduVD6KgVk.jpg"
+        }
+      ]
+    },
+    {
+      "anilist_id": 102988,
+      "title": "Tokyo Revengers",
+      "characters": [
+        {
+          "key": "char-145341",
+          "anilist_id": 145341,
+          "name": "Manjirou Sano",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b145341-CuPldCLZMvvf.png"
+        },
+        {
+          "key": "char-145342",
+          "anilist_id": 145342,
+          "name": "Takemichi Hanagaki",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b145342-GSUutL83jGgI.png"
+        },
+        {
+          "key": "char-145344",
+          "anilist_id": 145344,
+          "name": "Chifuyu Matsuno",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b145344-q4BqRljEBYNc.png"
+        },
+        {
+          "key": "char-145345",
+          "anilist_id": 145345,
+          "name": "Ken Ryuuguji",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b145345-zyirrSsKIDCb.png"
+        },
+        {
+          "key": "char-145343",
+          "anilist_id": 145343,
+          "name": "Keisuke Baji",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b145343-vRrkdWEUXwYM.jpg"
+        },
+        {
+          "key": "char-167841",
+          "anilist_id": 167841,
+          "name": "Takashi Mitsuya",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b167841-Pp08TBnzGhK4.jpg"
+        },
+        {
+          "key": "char-167846",
+          "anilist_id": 167846,
+          "name": "Kazutora Hanemiya",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b167846-k6G44c97MOug.jpg"
+        },
+        {
+          "key": "char-138453",
+          "anilist_id": 138453,
+          "name": "Hinata Tachibana",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b138453-MFISjDiAEfiM.png"
+        }
+      ]
+    },
+    {
+      "anilist_id": 105778,
+      "title": "Chainsaw Man",
+      "characters": [
+        {
+          "key": "char-137080",
+          "anilist_id": 137080,
+          "name": "Makima",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b137080-UHcynYNjb5ZU.png",
+          "retired": true
+        },
+        {
+          "key": "char-130102",
+          "anilist_id": 130102,
+          "name": "Denji",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b130102-FO1VHNnEnLlB.png",
+          "retired": true
+        },
+        {
+          "key": "char-137079",
+          "anilist_id": 137079,
+          "name": "Power",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b137079-6yLEUYR3bmpr.png",
+          "retired": true
+        },
+        {
+          "key": "char-137081",
+          "anilist_id": 137081,
+          "name": "Aki Hayakawa",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b137081-TSrUR3mUJL6r.png",
+          "retired": true
+        },
+        {
+          "key": "char-282389",
+          "anilist_id": 282389,
+          "name": "Asa Mitaka",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b282389-Mr4vAa8Du2Jx.jpg",
+          "retired": true
+        },
+        {
+          "key": "char-282872",
+          "anilist_id": 282872,
+          "name": "Yoru",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b282872-taoHfD0JGiZG.jpg",
+          "retired": true
+        },
+        {
+          "key": "char-148740",
+          "anilist_id": 148740,
+          "name": "Reze",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b148740-ceAibPxLW8rR.png",
+          "retired": true
+        },
+        {
+          "key": "char-170266",
+          "anilist_id": 170266,
+          "name": "Pochita",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b170266-bBXPkNJnd3mg.png",
+          "retired": true
+        }
+      ]
+    },
+    {
+      "anilist_id": 30002,
+      "title": "Berserk",
+      "characters": [
+        {
+          "key": "char-422",
+          "anilist_id": 422,
+          "name": "Guts",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b422-XTaiTuvRohsV.png",
+          "retired": true
+        },
+        {
+          "key": "char-424",
+          "anilist_id": 424,
+          "name": "Griffith",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b424-Jfrsf8I7zBps.png",
+          "retired": true
+        },
+        {
+          "key": "char-423",
+          "anilist_id": 423,
+          "name": "Casca",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b423-AmVFCaJJOBsc.png",
+          "retired": true
+        },
+        {
+          "key": "char-5060",
+          "anilist_id": 5060,
+          "name": "Puck",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b5060-PWn2hc2nBy9J.jpg",
+          "retired": true
+        },
+        {
+          "key": "char-7857",
+          "anilist_id": 7857,
+          "name": "Farnese de Vandimion",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b7857-W7WpcGlw2aeH.png",
+          "retired": true
+        },
+        {
+          "key": "char-7864",
+          "anilist_id": 7864,
+          "name": "Schierke",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b7864-GYAwPktajKmt.png",
+          "retired": true
+        },
+        {
+          "key": "char-5059",
+          "anilist_id": 5059,
+          "name": "Serpico",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b5059-wWVkoasyfJNk.png",
+          "retired": true
+        },
+        {
+          "key": "char-7859",
+          "anilist_id": 7859,
+          "name": "Isidro",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b7859-ThWoSQUjRlKU.png",
+          "retired": true
         }
       ]
     }
