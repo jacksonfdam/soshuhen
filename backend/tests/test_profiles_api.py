@@ -3,6 +3,7 @@
 import pytest
 from httpx import ASGITransport, AsyncClient
 
+import app.avatars as avatars
 from app.api.main import app
 from app.db import get_sessionmaker
 from tests.profiles_fixture import as_profile, drop_other_profiles, make_profile, manager_id
@@ -128,3 +129,25 @@ async def test_the_header_names_the_profile(client):
         await session.commit()
     current = await client.get("/api/profiles/current", headers=as_profile(kid))
     assert current.json() == {"id": kid, "is_manager": False}
+
+
+@pytest.fixture
+def one_character(monkeypatch, tmp_path):
+    path = tmp_path / "characters.json"
+    path.write_text(
+        '{"series": [{"anilist_id": 1, "title": "One Piece", "characters": '
+        '[{"key": "char-40", "anilist_id": 40, "name": "Luffy", "image_url": "https://x/40.png"}]}]}'
+    )
+    catalogue = avatars.load(path)
+    monkeypatch.setattr(avatars, "catalogue", lambda: catalogue)
+
+
+async def test_create_profile_accepts_a_catalogue_character(client, one_character):
+    created = await client.post("/api/profiles", json={"name": "Kid", "avatar": "char-40"})
+    assert created.status_code == 201
+    assert created.json()["avatar"] == "char-40"
+
+
+async def test_create_profile_rejects_an_unknown_character(client, one_character):
+    created = await client.post("/api/profiles", json={"name": "Kid", "avatar": "char-999"})
+    assert created.status_code == 422
