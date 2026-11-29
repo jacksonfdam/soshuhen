@@ -200,3 +200,33 @@ async def test_a_failed_sign_in_still_fails_a_write_that_needs_it(monkeypatch):
         await _source(lambda request: httpx.Response(200)).set_reading_status(
             "15a1a7e1-8b39-4b76-b4d2-3006f3413dfd", ListStatus.READING
         )
+
+
+async def test_the_api_client_does_not_present_a_browser_user_agent():
+    """api.mangadex.org answers a browser User-Agent with a 302 to
+    mangadex.org/edge/challenge, an HTML page, which then failed every feed read
+    as "Expecting value: line 1 column 1" - and the sign-in the same way. The
+    same request with a plain client agent returns the JSON. Checked against
+    the live API 2026-11-29 from the worker container.
+    """
+    from app.sources import net
+
+    await net.close_all()
+    try:
+        agent = MangaDexSource()._client._client.headers["user-agent"]
+    finally:
+        await net.close_all()
+
+    assert "Mozilla" not in agent
+    assert "Chrome" not in agent
+
+
+async def test_a_catalogue_row_can_name_its_own_user_agent():
+    client = SiteClient(
+        CatalogueRow(key="ua-test", base_url="https://ua-test.example", user_agent="probe/1"),
+        flaresolverr_url="",
+    )
+    try:
+        assert client._client.headers["user-agent"] == "probe/1"
+    finally:
+        await client.aclose()

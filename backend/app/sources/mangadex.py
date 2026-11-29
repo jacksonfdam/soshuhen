@@ -36,6 +36,10 @@ log = logging.getLogger(__name__)
 # chapter, so a download batch is where the difference is felt.
 API_RATE_LIMIT = {"permits": 40, "period_seconds": 60}
 SITE = "mangadex"
+# Not the browser agent every other site gets: api.mangadex.org answers that one
+# with a 302 to an HTML challenge page, for the feed and the sign-in alike, and
+# a plain agent with the JSON. Observed against the live API on 2026-11-29.
+API_USER_AGENT = "soshuhen"
 FEED_PAGE = 500
 
 
@@ -175,7 +179,12 @@ class MangaDexSource(Source):
         # row for `mangadex` carries mangadex.org, which is the address a reader
         # pastes and the one URL resolution matches - a different thing.
         self._client = client or get_client(
-            CatalogueRow(key="mangadex-api", base_url=API_BASE, rate_limit=API_RATE_LIMIT)
+            CatalogueRow(
+                key="mangadex-api",
+                base_url=API_BASE,
+                rate_limit=API_RATE_LIMIT,
+                user_agent=API_USER_AGENT,
+            )
         )
 
     async def _headers(self) -> dict[str, str]:
