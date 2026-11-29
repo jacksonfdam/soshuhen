@@ -174,6 +174,11 @@ class CatalogueRow:
     base_url: str
     rate_limit: dict[str, Any] | None = None
     rate_limit_override: dict[str, Any] | None = None
+    # For a site that answers the browser agent in DEFAULT_HEADERS worse than a
+    # plain one. A JSON API is the case: api.mangadex.org redirects a browser
+    # agent to an HTML challenge page and serves the same request as JSON
+    # without one.
+    user_agent: str | None = None
 
 
 def _resolve_rate_limit(row: CatalogueRow) -> RateLimit:
@@ -293,7 +298,11 @@ class SiteClient:
             base_url=row.base_url,
             transport=transport,
             timeout=timeout,
-            headers=DEFAULT_HEADERS,
+            headers=(
+                {**DEFAULT_HEADERS, "User-Agent": row.user_agent}
+                if row.user_agent
+                else DEFAULT_HEADERS
+            ),
             # httpx does not follow redirects by default, and these sites lean
             # on them: a madara leaf checked against its live site served every
             # page image as a 302 to a CDN, which arrives here as a 200-less
