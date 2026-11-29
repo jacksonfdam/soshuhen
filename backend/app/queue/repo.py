@@ -79,6 +79,11 @@ async def enqueue(
         job_id = await _insert(
             session, job_type, payload, priority, dedupe_key, series_id, run_after, max_attempts
         )
+        if job_id is None and dedupe_key is not None:
+            # Dropping the duplicate must not drop its urgency: a manual request
+            # deduped against a cron twin waiting at 100 used to be answered ok
+            # while the twin sat behind every job created a moment before it.
+            await _promote_waiting_twin(session, job_type, dedupe_key, priority)
         if job_id is not None or dedupe_key is None or job_type not in RERUN_WHEN_BUSY:
             return job_id
         if await _request_rerun(session, job_type, dedupe_key):
@@ -123,6 +128,22 @@ async def _insert(
     )
     row = result.first()
     return row[0] if row else None
+
+
+async def _promote_waiting_twin(
+    session: AsyncSession, job_type: JobType, dedupe_key: str, priority: int
+) -> None:
+    """Raise a pending twin to this priority. Never lowers one."""
+    await session.execute(
+        text(
+            """
+            update job set priority = :priority
+             where type = :type and dedupe_key = :dedupe_key
+               and state = 'pending' and priority > :priority
+            """
+        ),
+        {"type": str(job_type), "dedupe_key": dedupe_key, "priority": priority},
+    )
 
 
 async def _request_rerun(session: AsyncSession, job_type: JobType, dedupe_key: str) -> bool:

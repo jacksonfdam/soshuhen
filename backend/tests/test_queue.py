@@ -195,6 +195,38 @@ async def test_lease_takes_priority_order_before_arrival_order():
     assert leased is not None and leased.payload["tag"] == "manual"
 
 
+async def test_a_manual_request_promotes_the_waiting_twin_it_was_deduped_against():
+    # A cron sync sits pending at priority 100 behind hundreds of jobs created a
+    # microsecond earlier. The "Sync" button enqueues the same key at priority
+    # 0, is dropped as a duplicate, and answered ok while nothing moved.
+    async with await session() as db:
+        await repo.enqueue(db, JobType.LIST_SYNC, {"tag": "other"}, priority=50)
+        cron = await repo.enqueue(
+            db, JobType.LIST_SYNC, {"tag": "cron"}, priority=100, dedupe_key="list_sync:1:mal"
+        )
+        manual = await repo.enqueue(
+            db, JobType.LIST_SYNC, {"tag": "manual"}, priority=0, dedupe_key="list_sync:1:mal"
+        )
+        await db.commit()
+        leased = await repo.lease(db, types=EVERY_TYPE)
+        await db.commit()
+    assert manual is None
+    assert leased is not None and leased.id == cron
+
+
+async def test_a_duplicate_never_demotes_the_waiting_twin():
+    async with await session() as db:
+        first = await repo.enqueue(
+            db, JobType.LIST_SYNC, priority=0, dedupe_key="list_sync:1:mal"
+        )
+        await repo.enqueue(db, JobType.LIST_SYNC, priority=100, dedupe_key="list_sync:1:mal")
+        await db.commit()
+        priority = (
+            await db.execute(text("select priority from job where id = :id"), {"id": first})
+        ).scalar_one()
+    assert priority == 0
+
+
 async def test_two_workers_never_lease_the_same_job():
     async with await session() as db:
         await repo.enqueue(db, JobType.LIST_SYNC, {"n": 1})
