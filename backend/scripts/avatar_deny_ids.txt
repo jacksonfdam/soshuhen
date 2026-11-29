@@ -2,3 +2,5 @@
 # line. A denied series makes room for the next most popular one, and its
 # characters already in the catalogue become retired.
 # Re-run scripts/build_avatar_catalogue.py after editing and commit the result.
+30002  # Berserk
+105778  # Chainsaw Man
