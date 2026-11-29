@@ -112,3 +112,23 @@ async def test_matching_etag_is_304(client, cdn):
     etag = (await client.get("/api/avatars/char-40/image")).headers["etag"]
     response = await client.get("/api/avatars/char-40/image", headers={"If-None-Match": etag})
     assert response.status_code == 304
+
+
+def test_two_writers_of_one_url_both_succeed(tmp_path, monkeypatch):
+    # The picker and the profile row ask for the same cold picture at once; a
+    # second writer finishing inside the first one's write must not leave the
+    # first renaming a file that is already gone.
+    original = covers.Path.write_bytes
+    nested = {"done": False}
+
+    def write_then_race(self, data):
+        written = original(self, data)
+        if not nested["done"]:
+            nested["done"] = True
+            covers.store(tmp_path / "race", "https://cdn.test/40.jpg", JPEG)
+        return written
+
+    monkeypatch.setattr(covers.Path, "write_bytes", write_then_race)
+    path = covers.store(tmp_path / "race", "https://cdn.test/40.jpg", JPEG)
+    assert path.read_bytes() == JPEG
+    assert not list((tmp_path / "race").glob("*.part*"))
