@@ -15,6 +15,7 @@ from app.enums import JobType
 from app.handlers.base import JobContext, PermanentError, register
 from app.sources import Candidate, all_sources
 from app.sources.base import SiteSource
+from app.sources.health import COOLDOWN_SECONDS, describe, health
 
 
 async def titles_for_series(session: AsyncSession, series_id: int) -> list[str]:
@@ -141,6 +142,14 @@ async def source_priorities(session: AsyncSession) -> dict[str, int]:
     return {key: priority for key, priority in rows}
 
 
+async def _note_failure(site: str, ctx: JobContext) -> None:
+    if health.record_failure(site):
+        await ctx.log(
+            f"{site}: failing repeatedly, skipping it for {COOLDOWN_SECONDS / 60:.0f} minutes",
+            level="warning",
+        )
+
+
 async def _search_one(
     source: SiteSource,
     titles: list[str],
@@ -156,14 +165,19 @@ async def _search_one(
     stored nothing until it finished, so a site that hung held the lease and
     took every other site's candidates down with it.
     """
+    if not health.allows(source.site):
+        return []
     async with gate:
         try:
             found = await asyncio.wait_for(source.search(titles), timeout)
         except TimeoutError:
             await ctx.log(f"{source.site}: no answer in {timeout:.0f}s", level="warning")
+            await _note_failure(source.site, ctx)
             return []
         except Exception as exc:  # noqa: BLE001 - one dead source must not kill the search
-            await ctx.log(f"{source.site} search failed: {exc}", level="warning")
+            await ctx.log(f"{source.site} search failed: {describe(exc)}", level="warning")
+            await _note_failure(source.site, ctx)
             return []
+    health.record_success(source.site)
     await ctx.log(f"{source.site}: {len(found)} candidates")
     return found

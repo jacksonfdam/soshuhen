@@ -23,6 +23,7 @@ from app.providers import get_source
 from app.providers.base import MangaMeta
 from app.queue import repo
 from app.sources import Candidate, all_sources
+from app.sources.health import COOLDOWN_SECONDS, describe, health
 from app.sources.mangadex import manga_id_from_candidate
 from app.text_utils import normalize
 
@@ -292,10 +293,20 @@ async def handle(ctx: JobContext) -> None:
         # comic, as everywhere else.
         kind = series_kind_column({entry.format if entry else None}) or "comic"
         for source in all_sources(kind=kind):
+            if not health.allows(source.site):
+                continue
             try:
                 candidates.extend(await source.search([seed.title], limit=5))
             except Exception as exc:  # noqa: BLE001 - a dead site must not stop the build
-                await ctx.log(f"{source.site} search failed: {exc}", level="warning")
+                await ctx.log(f"{source.site} search failed: {describe(exc)}", level="warning")
+                if health.record_failure(source.site):
+                    await ctx.log(
+                        f"{source.site}: failing repeatedly, skipping it for"
+                        f" {COOLDOWN_SECONDS / 60:.0f} minutes",
+                        level="warning",
+                    )
+            else:
+                health.record_success(source.site)
         await upsert_suggestion(ctx.session, seed, entry, score, source_summary(candidates))
         # One search per source per seed outruns the 900-second lease on a real
         # list, and an expired lease is handed back to the pool and leased again,
