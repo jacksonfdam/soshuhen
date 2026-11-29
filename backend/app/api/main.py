@@ -8,6 +8,7 @@ from sse_starlette.sse import EventSourceResponse
 
 from app.api import (
     routes_auth,
+    routes_avatars,
     routes_backup,
     routes_chapters,
     routes_dashboard,
@@ -56,6 +57,7 @@ async def lifespan(app: FastAPI):
 # that no longer exists is refused even by routes that never ask whose it is.
 app = FastAPI(title="Soshuhen", lifespan=lifespan, dependencies=[Depends(current_profile)])
 app.include_router(routes_profiles.router)
+app.include_router(routes_avatars.router)
 app.include_router(routes_series.router)
 app.include_router(routes_import.router)
 app.include_router(routes_discovery.router)
