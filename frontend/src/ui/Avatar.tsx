@@ -24,6 +24,9 @@ export function Avatar({
       alt={name}
       className={`${SIZE[size]} shrink-0 rounded-full object-cover`}
       draggable={false}
+      // The avatar picker holds over a hundred and fifty faces; only the ones
+      // scrolled into view should cost the server a fetch.
+      loading="lazy"
       onError={(event) => {
         // A character the CDN never gave the server still shows a face. Once:
         // if the fallback fails too, a loop of error events helps nobody.
