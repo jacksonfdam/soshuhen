@@ -35,6 +35,83 @@ SUPPORTED_TEMPLATES = frozenset(
     {"madara", "mangathemesia", "madaralegacy", "zeistmanga", "comiciviewer", "keyoapp", "iken"}
 )
 
+# Overrides a template accepts and never reads, by theme. Mirrors each template
+# class's `ignored_overrides` in app/sources/templates/ - copied rather than imported
+# for the reason `CatalogueEntry` is, and held to it by a test that compares the two.
+# A value the template never reads cannot change what the site does, so one whose
+# right-hand side is not a literal (a `SimpleDateFormat(...)` built in place, say) is no
+# reason to refuse the site. Without this, ToonGod and every other Madara site that
+# builds its date format in code shipped disabled over a setting nothing consults.
+_MADARA_IGNORED = frozenset(
+    {
+        "altNameSelector",
+        "archiveUrlSelector",
+        "chapterDateFormat",
+        "chapterDateSelector",
+        "filterNonMangaItems",
+        "mangaDetailsSelectorArtist",
+        "mangaDetailsSelectorAuthor",
+        "mangaDetailsSelectorDescription",
+        "mangaDetailsSelectorGenre",
+        "mangaDetailsSelectorStatus",
+        "mangaDetailsSelectorThumbnail",
+        "mangaDetailsSelectorTitle",
+        "mangaSubString",
+        "mangaUrlDirectory",
+    }
+)
+IGNORED_OVERRIDES: dict[str, frozenset[str]] = {
+    "comiciviewer": frozenset({"rankingFromNextJs", "supportsLatest"}),
+    "iken": frozenset(),
+    "keyoapp": frozenset(
+        {
+            "altNameSelector",
+            "artistSelector",
+            "authorSelector",
+            "descriptionSelector",
+            "genreSelector",
+            "statusSelector",
+            "typeSelector",
+        }
+    ),
+    "madara": _MADARA_IGNORED,
+    "madaralegacy": _MADARA_IGNORED
+    | {"sendViewCount", "useLoadMoreRequest", "useNewChapterEndpoint"},
+    "mangathemesia": frozenset(
+        {
+            "datePattern",
+            "hasProjectPage",
+            "seriesAltNameSelector",
+            "seriesArtistSelector",
+            "seriesAuthorSelector",
+            "seriesDescriptionSelector",
+            "seriesGenreSelector",
+            "seriesStatusSelector",
+            "seriesThumbnailSelector",
+            "seriesTypeSelector",
+        }
+    ),
+    "zeistmanga": frozenset(
+        {
+            "chapterLabel",
+            "hasFilters",
+            "hasProjectPage",
+            "latestUpdatesSelector",
+            "mangaDetailsSelector",
+            "mangaDetailsSelectorArtist",
+            "mangaDetailsSelectorAuthor",
+            "mangaDetailsSelectorDescription",
+            "mangaDetailsSelectorGenres",
+            "mangaDetailsSelectorStatus",
+            "mangaDetailsSelectorThumbnail",
+            "mangaDetailsSelectorType",
+            "popularMangaSelector",
+            "seriesLabel",
+            "supportsLatest",
+        }
+    ),
+}
+
 # SAFE is the only value that is not a content warning of its own.
 _NSFW_WARNINGS = frozenset({"MIXED", "NSFW"})
 
@@ -403,7 +480,7 @@ _OVERRIDE_FUN = re.compile(r"override\s+fun\s+(?:[\w.]+\.)?(\w+)\s*\(")
 _OVERRIDE_VAL = re.compile(r"override\s+val\s+(\w+)\s*(?::\s*[\w<>?.]+)?\s*=\s*(.+)")
 
 
-def parse_leaf(text: str) -> LeafInfo:
+def parse_leaf(text: str, ignored: frozenset[str] = frozenset()) -> LeafInfo:
     info = LeafInfo()
     info.rate_limit = _parse_rate_limit(text)
 
@@ -434,7 +511,7 @@ def parse_leaf(text: str) -> LeafInfo:
         literal, ok = _read_literal(rhs)
         if ok:
             info.overrides[prop_name] = literal
-        elif info.hand_ported:
+        elif info.hand_ported and prop_name not in ignored:
             info.hand_ported = False
             info.reason = f"override val {prop_name} is not a literal"
 
@@ -511,7 +588,10 @@ def build_entries(
         if ported:
             leaf_path = find_leaf_file(ext_dir)
             leaf = (
-                parse_leaf(leaf_path.read_text(encoding="utf-8", errors="replace"))
+                parse_leaf(
+                    leaf_path.read_text(encoding="utf-8", errors="replace"),
+                    IGNORED_OVERRIDES.get(theme, frozenset()),
+                )
                 if leaf_path is not None
                 else LeafInfo(hand_ported=False, reason="leaf file not found")
             )

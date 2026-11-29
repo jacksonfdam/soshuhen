@@ -8,12 +8,11 @@
     "nsfw": true,
     "overrides": {
       "mangaSubString": "comic",
-      "archiveUrlSelector": "h3 > a:not([target=_self]):last-of-type",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "archiveUrlSelector": "h3 > a:not([target=_self]):last-of-type"
     },
     "rate_limit": null,
     "version": "0",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "all.comicgrowl",
@@ -132,12 +131,11 @@
     "overrides": {
       "mangaDetailsSelectorStatus": "div.post-content_item:contains(Status) > div.summary-content",
       "mangaDetailsSelectorDescription": "div.post-content_item:contains(Summary) div.summary-container",
-      "pageListParseSelector": "div.page-break img.wp-manga-chapter-img",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "pageListParseSelector": "div.page-break img.wp-manga-chapter-img"
     },
     "rate_limit": null,
     "version": "2",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "ar.anyonemanga",
@@ -185,12 +183,11 @@
     "overrides": {
       "mangaDetailsSelectorStatus": "div.summary_image span.status",
       "mangaDetailsSelectorDescription": "div.summary-text",
-      "altNameSelector": ".post-content_item:contains(أسماء أخرى) .summary-content",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "altNameSelector": ".post-content_item:contains(أسماء أخرى) .summary-content"
     },
     "rate_limit": null,
     "version": "1",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "ar.arbxcomix",
@@ -277,7 +274,7 @@
     "lang": "ar",
     "nsfw": false,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "3",
@@ -291,12 +288,11 @@
     "lang": "ar",
     "nsfw": true,
     "overrides": {
-      "mangaSubString": "webtoon",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "mangaSubString": "webtoon"
     },
     "rate_limit": null,
     "version": "6",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "ar.goonscans",
@@ -344,12 +340,11 @@
     "overrides": {
       "mangaSubString": "serie",
       "mangaDetailsSelectorDescription": ".manga-excerpt",
-      "mangaDetailsSelectorStatus": ".manga-status",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "mangaDetailsSelectorStatus": ".manga-status"
     },
     "rate_limit": null,
     "version": "0",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "ar.lavascans",
@@ -394,7 +389,7 @@
     "overrides": {
       "chapterDateSelector": "span.chapter-release-date .timediff",
       "archiveUrlSelector": "div.post-title a:not([target])",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "4",
@@ -461,7 +456,7 @@
     "lang": "ar",
     "nsfw": false,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "5",
@@ -506,12 +501,10 @@
     "base_url": "https://starzmanga.com",
     "lang": "ar",
     "nsfw": false,
-    "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
-    },
+    "overrides": {},
     "rate_limit": null,
     "version": "10",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "ar.mangatuk",
@@ -756,7 +749,7 @@
     "lang": "en",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "0",
@@ -1042,7 +1035,7 @@
     "nsfw": false,
     "overrides": {
       "mangaSubString": "novel",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": {
       "permits": 1,
@@ -1232,7 +1225,7 @@
     "lang": "en",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "0",
@@ -1330,7 +1323,7 @@
     "lang": "en",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "0",
@@ -1358,7 +1351,7 @@
     "lang": "en",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "0",
@@ -1574,7 +1567,7 @@
     "lang": "en",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "1",
@@ -1756,7 +1749,7 @@
     "lang": "en",
     "nsfw": false,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "0",
@@ -1857,12 +1850,11 @@
     "lang": "en",
     "nsfw": false,
     "overrides": {
-      "useNewChapterEndpoint": true,
-      "_reason": "override val useLoadMoreRequest is not a literal"
+      "useNewChapterEndpoint": true
     },
     "rate_limit": null,
     "version": "0",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "en.mangahe",
@@ -1939,7 +1931,7 @@
     "lang": "en",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "3",
@@ -2511,12 +2503,10 @@
     "base_url": "https://www.petrotechsociety.org",
     "lang": "en",
     "nsfw": true,
-    "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
-    },
+    "overrides": {},
     "rate_limit": null,
     "version": "0",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "en.rackus",
@@ -2724,7 +2714,7 @@
     "lang": "en",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": {
       "permits": 3,
@@ -2860,12 +2850,11 @@
     "lang": "en",
     "nsfw": true,
     "overrides": {
-      "useNewChapterEndpoint": false,
-      "_reason": "override val useLoadMoreRequest is not a literal"
+      "useNewChapterEndpoint": false
     },
     "rate_limit": null,
     "version": "0",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "en.toongod",
@@ -2875,12 +2864,11 @@
     "lang": "en",
     "nsfw": true,
     "overrides": {
-      "mangaSubString": "webtoons",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "mangaSubString": "webtoons"
     },
     "rate_limit": null,
     "version": "5",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "en.toonily",
@@ -3199,7 +3187,7 @@
     "nsfw": false,
     "overrides": {
       "filterNonMangaItems": false,
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "1",
@@ -3212,12 +3200,10 @@
     "base_url": "https://apollcomics.es",
     "lang": "es",
     "nsfw": true,
-    "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
-    },
+    "overrides": {},
     "rate_limit": null,
     "version": "3",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "es.asialotus",
@@ -3588,7 +3574,7 @@
       "mangaSubString": "tmo",
       "mangaDetailsSelectorStatus": "div.summary_content > div.post-content div.post-content_item:has(div.summary-heading:contains(Status)) div.summary-content",
       "mangaDetailsSelectorTag": "div.tags-content a.notUsed",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "5",
@@ -3762,7 +3748,7 @@
     "lang": "es",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "0",
@@ -3904,7 +3890,7 @@
     "nsfw": false,
     "overrides": {
       "mangaSubString": "comic",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "0",
@@ -4075,7 +4061,7 @@
     "lang": "es",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": {
       "permits": 3,
@@ -4133,12 +4119,10 @@
     "base_url": "https://toon-es.com",
     "lang": "es",
     "nsfw": true,
-    "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
-    },
+    "overrides": {},
     "rate_limit": null,
     "version": "0",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "es.topcomicporno",
@@ -4148,7 +4132,7 @@
     "lang": "es",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "0",
@@ -4162,7 +4146,7 @@
     "lang": "es",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "0",
@@ -4194,7 +4178,7 @@
     "lang": "es",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "2",
@@ -4208,7 +4192,7 @@
     "lang": "es",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "0",
@@ -4237,7 +4221,7 @@
     "nsfw": true,
     "overrides": {
       "mangaDetailsSelectorStatus": "div.summary-heading:contains(État) + .summary-content",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "2",
@@ -4251,12 +4235,11 @@
     "lang": "fr",
     "nsfw": true,
     "overrides": {
-      "mangaSubString": "tous-les-mangas",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "mangaSubString": "tous-les-mangas"
     },
     "rate_limit": null,
     "version": "1",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "fr.histoiredhentai",
@@ -4265,12 +4248,10 @@
     "base_url": "https://hhentai.fr",
     "lang": "fr",
     "nsfw": true,
-    "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
-    },
+    "overrides": {},
     "rate_limit": null,
     "version": "0",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "fr.kiwiyascans",
@@ -4353,7 +4334,7 @@
     "lang": "fr",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "1",
@@ -4383,7 +4364,7 @@
     "nsfw": true,
     "overrides": {
       "pageListParseSelector": "div.reading-content img",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "4",
@@ -4455,7 +4436,7 @@
       "mangaDetailsSelectorTitle": ".post-content h3",
       "mangaDetailsSelectorStatus": "div.summary-heading:contains(Statut) + div.summary-content",
       "altNameSelector": ".post-content_item:contains(Autre nom) .summary-content",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "0",
@@ -4646,7 +4627,7 @@
     "nsfw": false,
     "overrides": {
       "mangaSubString": "daftar-komik",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "5",
@@ -5780,15 +5761,13 @@
     "base_url": "https://leitor.borutoexplorer.com.br",
     "lang": "pt-BR",
     "nsfw": false,
-    "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
-    },
+    "overrides": {},
     "rate_limit": {
       "permits": 1,
       "period_seconds": 2.0
     },
     "version": "2",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "pt-BR.cafecomyaoi",
@@ -5853,7 +5832,7 @@
     "nsfw": true,
     "overrides": {
       "mangaDetailsSelectorStatus": "div.summary-heading:contains(Status) + div.summary-content",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "0",
@@ -6049,7 +6028,7 @@
     "lang": "pt-BR",
     "nsfw": false,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": {
       "permits": 1,
@@ -6593,7 +6572,7 @@
     "lang": "pt-BR",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": {
       "permits": 1,
@@ -6655,12 +6634,11 @@
     "overrides": {
       "pageListParseSelector": ".reading-content img",
       "mangaSubString": "doujin",
-      "filterNonMangaItems": false,
-      "_reason": "override val chapterDateFormat is not a literal"
+      "filterNonMangaItems": false
     },
     "rate_limit": null,
     "version": "0",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "th.doujinmoon",
@@ -6814,12 +6792,11 @@
     "nsfw": true,
     "overrides": {
       "pageListParseSelector": ".reading-content img",
-      "filterNonMangaItems": false,
-      "_reason": "override val chapterDateFormat is not a literal"
+      "filterNonMangaItems": false
     },
     "rate_limit": null,
     "version": "0",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "th.mangastep",
@@ -7026,7 +7003,7 @@
     "lang": "tr",
     "nsfw": false,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "0",
@@ -7068,12 +7045,11 @@
     "lang": "tr",
     "nsfw": false,
     "overrides": {
-      "altNameSelector": ".post-content_item:contains(Diğer Adlar) .summary-content",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "altNameSelector": ".post-content_item:contains(Diğer Adlar) .summary-content"
     },
     "rate_limit": null,
     "version": "0",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "tr.caprazmanga",
@@ -7101,7 +7077,7 @@
       "mangaSubString": "seri",
       "mangaDetailsSelectorAuthor": ".manga-authors",
       "mangaDetailsSelectorDescription": ".manga-info",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "2",
@@ -7155,7 +7131,7 @@
     "nsfw": false,
     "overrides": {
       "filterNonMangaItems": false,
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "0",
@@ -7183,12 +7159,10 @@
     "base_url": "https://hayalistic.online",
     "lang": "tr",
     "nsfw": false,
-    "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
-    },
+    "overrides": {},
     "rate_limit": null,
     "version": "6",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "tr.kabusmanga",
@@ -7298,7 +7272,7 @@
     "lang": "tr",
     "nsfw": false,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "2",
@@ -7311,12 +7285,10 @@
     "base_url": "https://mangawow.org",
     "lang": "tr",
     "nsfw": false,
-    "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
-    },
+    "overrides": {},
     "rate_limit": null,
     "version": "0",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "tr.mangazure",
@@ -7325,12 +7297,10 @@
     "base_url": "https://mangazure.net",
     "lang": "tr",
     "nsfw": false,
-    "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
-    },
+    "overrides": {},
     "rate_limit": null,
     "version": "0",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "tr.mikrokosmosfansub",
@@ -7467,12 +7437,11 @@
     "lang": "tr",
     "nsfw": false,
     "overrides": {
-      "filterNonMangaItems": false,
-      "_reason": "override val chapterDateFormat is not a literal"
+      "filterNonMangaItems": false
     },
     "rate_limit": null,
     "version": "4",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "tr.ruyamanganet",
@@ -7578,12 +7547,10 @@
     "base_url": "https://sunsetmanga.com",
     "lang": "tr",
     "nsfw": true,
-    "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
-    },
+    "overrides": {},
     "rate_limit": null,
     "version": "0",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "tr.tarotscans",
@@ -7621,12 +7588,10 @@
     "base_url": "https://tortugaceviri.com",
     "lang": "tr",
     "nsfw": false,
-    "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
-    },
+    "overrides": {},
     "rate_limit": null,
     "version": "2",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "tr.turkcemangaoku",
@@ -7637,7 +7602,7 @@
     "nsfw": false,
     "overrides": {
       "mangaDetailsSelectorStatus": "div.summary-heading:contains(Durumu) + div.summary-content",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "1",
@@ -7651,12 +7616,11 @@
     "lang": "tr",
     "nsfw": true,
     "overrides": {
-      "useNewChapterEndpoint": true,
-      "_reason": "override val useLoadMoreRequest is not a literal"
+      "useNewChapterEndpoint": true
     },
     "rate_limit": null,
     "version": "0",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "tr.webtoonhatti",
@@ -7667,12 +7631,11 @@
     "nsfw": false,
     "overrides": {
       "mangaSubString": "webtoon",
-      "pageListParseSelector": "div.page-break:not([style*=display:]):not([style*=visibility:])",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "pageListParseSelector": "div.page-break:not([style*=display:]):not([style*=visibility:])"
     },
     "rate_limit": null,
     "version": "7",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "tr.yaoibar",
@@ -7697,7 +7660,7 @@
     "lang": "tr",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": {
       "permits": 3,
@@ -7713,12 +7676,10 @@
     "base_url": "https://yaoimangaoku.net",
     "lang": "tr",
     "nsfw": true,
-    "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
-    },
+    "overrides": {},
     "rate_limit": null,
     "version": "1",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "vi.gantzvn",
@@ -7767,12 +7728,11 @@
     "nsfw": true,
     "overrides": {
       "mangaSubString": "truyen-hentai",
-      "pageListParseSelector": ".reading-content img",
-      "_reason": "override val chapterDateFormat is not a literal"
+      "pageListParseSelector": ".reading-content img"
     },
     "rate_limit": null,
     "version": "18",
-    "hand_ported": false
+    "hand_ported": true
   },
   {
     "key": "vi.metruyen18",
@@ -7818,7 +7778,7 @@
     "lang": "vi",
     "nsfw": true,
     "overrides": {
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": null,
     "version": "3",
@@ -7833,7 +7793,7 @@
     "nsfw": false,
     "overrides": {
       "filterNonMangaItems": false,
-      "_reason": "override val chapterDateFormat is not a literal"
+      "_reason": "override val chapterMode is not a literal"
     },
     "rate_limit": {
       "permits": 3,

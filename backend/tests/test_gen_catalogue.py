@@ -230,3 +230,37 @@ def test_the_cli_writes_the_pin_beside_the_catalogue(tmp_path):
 
     assert pin.read_text().strip()
     assert out.exists()
+
+
+_TOONGOD_LIKE_LEAF = """
+class ToonGod : Madara("ToonGod", "https://www.toongod.org", "en") {
+    override val mangaSubString = "webtoons"
+    override val chapterDateFormat = SimpleDateFormat("d MMM yyyy", Locale.US)
+}
+"""
+
+
+def test_a_non_literal_val_the_template_never_reads_does_not_disqualify_the_site():
+    """ToonGod builds its date format in code. Madara ignores that override, so the
+    site is portable; the same leaf on a theme that reads it would not be."""
+    ignoring = g.parse_leaf(_TOONGOD_LIKE_LEAF, g.IGNORED_OVERRIDES["madara"])
+    assert ignoring.hand_ported is True
+    assert ignoring.overrides == {"mangaSubString": "webtoons"}
+
+    assert g.parse_leaf(_TOONGOD_LIKE_LEAF).hand_ported is False
+
+
+def test_a_non_literal_val_the_template_does_read_still_disqualifies_the_site():
+    leaf = 'class X : Madara("X", "https://x.example", "en") {\n    override val chapterMode = pick()\n}\n'
+    info = g.parse_leaf(leaf, g.IGNORED_OVERRIDES["madara"])
+    assert info.hand_ported is False
+    assert info.reason == "override val chapterMode is not a literal"
+
+
+def test_the_ignore_list_matches_what_each_template_ignores():
+    """The generator keeps its own copy so it can run without app/ on the path; this
+    is what stops the two drifting apart."""
+    from app.sources.registry import TEMPLATE_CLASSES
+
+    for template, cls in TEMPLATE_CLASSES.items():
+        assert g.IGNORED_OVERRIDES[template] == cls.ignored_overrides, template
