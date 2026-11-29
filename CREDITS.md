@@ -44,7 +44,7 @@ These services are read over their public APIs, under their own terms.
 
 | Service | What it provides |
 |---|---|
-| [AniList](https://anilist.co) | Manga and anime lists, metadata, relations between an anime and the manga it adapts |
+| [AniList](https://anilist.co) | Manga and anime lists, metadata, relations between an anime and the manga it adapts, and the list of characters offered as profile avatars |
 | [MyAnimeList](https://myanimelist.net) | Manga and anime lists, metadata |
 | [MangaBaka](https://mangabaka.org) | A library, and cross-references between the databases above |
 | [MangaDex](https://mangadex.org) | Series search and chapter listings |
@@ -52,6 +52,10 @@ These services are read over their public APIs, under their own terms.
 The people who deserve the most credit here are the ones who never appear in a dependency list: the
 scanlators, translators, letterers and editors whose work is what any of this is ultimately pointed
 at, and the volunteers who maintain the metadata databases that make a reading list mean anything.
+
+The character avatars are the work of each manga's creators. The repository holds only AniList's
+references to them; each installation fetches the pictures it shows from AniList and keeps them in
+its own cache, and nothing here redistributes them.
 
 ### The stack
 

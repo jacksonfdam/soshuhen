@@ -1,0 +1,4 @@
+# AniList manga ids whose characters must never be offered as avatars, one per
+# line. A denied series makes room for the next most popular one, and its
+# characters already in the catalogue become retired.
+# Re-run scripts/build_avatar_catalogue.py after editing and commit the result.

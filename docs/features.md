@@ -373,6 +373,15 @@ rename, reorder or delete a profile here, and connect each one's own list accoun
 profile says what goes with it before it does anything. The PIN keeps someone from opening the
 wrong profile by accident; it is not a password. See [Profiles](configuration.md#profiles).
 
+An avatar is one of twelve original faces, or a character from the most popular manga on AniList,
+grouped by series. The list of characters ships with each release in
+`backend/app/avatars/characters.json`; the server fetches each picture the first time someone shows
+it and serves its own copy after that, so a phone never reaches AniList. To add series, put their
+AniList ids in `backend/scripts/avatar_extra_ids.txt`; to keep a series out, put its id in
+`avatar_deny_ids.txt`. Then run `.venv/bin/python scripts/build_avatar_catalogue.py` from `backend/`
+and rebuild. A character that leaves the list stops being offered, but a profile already using it
+keeps it.
+
 Connect your lists and see when each token expires. Tune the pipeline: how many downloads run at
 once, how hard a single source may be hit, batch size, and the schedules.
 
