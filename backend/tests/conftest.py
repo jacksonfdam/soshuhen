@@ -97,3 +97,13 @@ def fixture():
         return json.loads((FIXTURES / name).read_text())
 
     return load
+
+
+@pytest.fixture(autouse=True)
+def _fresh_source_health():
+    # The breaker is process-wide, so a fake source that fails in one test would
+    # otherwise arrive benched in the next.
+    from app.sources.health import health
+
+    health._state.clear()
+    yield
