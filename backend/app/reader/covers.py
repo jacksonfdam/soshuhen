@@ -7,6 +7,7 @@ belongs to.
 """
 
 import hashlib
+import secrets
 from pathlib import Path
 
 import httpx
@@ -56,7 +57,9 @@ def store(root: Path, url: str, data: bytes) -> Path:
     final = root / f"{key(url)}.{page_extension(data)}"
     # Written aside and renamed, so a request arriving mid-write never serves
     # half a cover.
-    scratch = final.with_name(final.name + ".part")
+    # One scratch name per writer: two requests for one cold picture used to
+    # share it, and the slower one renamed a file the faster had already moved.
+    scratch = final.with_name(f"{final.name}.{secrets.token_hex(4)}.part")
     scratch.write_bytes(data)
-    scratch.rename(final)
+    scratch.replace(final)
     return final

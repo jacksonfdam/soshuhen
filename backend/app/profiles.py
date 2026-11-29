@@ -16,7 +16,15 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import avatars
+
 AVATAR_KEYS: tuple[str, ...] = tuple(f"avatar-{n:02d}" for n in range(1, 13))
+
+
+def valid_avatar(key: str) -> bool:
+    # Looked up through the module at call time, so a regenerated catalogue (or
+    # a test's) is the one asked.
+    return key in AVATAR_KEYS or avatars.catalogue().knows(key)
 
 _PIN = re.compile(r"^\d{4,6}$")
 # scrypt's interactive-login parameters: a PIN check is one call per tap.

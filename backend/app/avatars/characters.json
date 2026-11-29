@@ -1,0 +1,1086 @@
+{
+  "generated_at": "2026-11-29",
+  "source": "AniList",
+  "series": [
+    {
+      "anilist_id": 105778,
+      "title": "Chainsaw Man",
+      "characters": [
+        {
+          "key": "char-137080",
+          "anilist_id": 137080,
+          "name": "Makima",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b137080-UHcynYNjb5ZU.png"
+        },
+        {
+          "key": "char-130102",
+          "anilist_id": 130102,
+          "name": "Denji",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b130102-FO1VHNnEnLlB.png"
+        },
+        {
+          "key": "char-137079",
+          "anilist_id": 137079,
+          "name": "Power",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b137079-6yLEUYR3bmpr.png"
+        },
+        {
+          "key": "char-137081",
+          "anilist_id": 137081,
+          "name": "Aki Hayakawa",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b137081-TSrUR3mUJL6r.png"
+        },
+        {
+          "key": "char-282389",
+          "anilist_id": 282389,
+          "name": "Asa Mitaka",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b282389-Mr4vAa8Du2Jx.jpg"
+        },
+        {
+          "key": "char-282872",
+          "anilist_id": 282872,
+          "name": "Yoru",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b282872-taoHfD0JGiZG.jpg"
+        },
+        {
+          "key": "char-148740",
+          "anilist_id": 148740,
+          "name": "Reze",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b148740-ceAibPxLW8rR.png"
+        },
+        {
+          "key": "char-170266",
+          "anilist_id": 170266,
+          "name": "Pochita",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b170266-bBXPkNJnd3mg.png"
+        }
+      ]
+    },
+    {
+      "anilist_id": 105398,
+      "title": "Solo Leveling",
+      "characters": [
+        {
+          "key": "char-129928",
+          "anilist_id": 129928,
+          "name": "Jin-U Seong",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b129928-BCEjVaP0AQSw.png"
+        },
+        {
+          "key": "char-138789",
+          "anilist_id": 138789,
+          "name": "Hae-In Cha",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b138789-AhE8m0LWjE7E.png"
+        },
+        {
+          "key": "char-145722",
+          "anilist_id": 145722,
+          "name": "Igris",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b145722-qSJ71S6vpeeM.png"
+        },
+        {
+          "key": "char-159849",
+          "anilist_id": 159849,
+          "name": "Beru ",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b159849-p0Szb7KzD2DD.png"
+        },
+        {
+          "key": "char-164675",
+          "anilist_id": 164675,
+          "name": "Esil Radiru",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b164675-ZrAxmOOwGSa6.png"
+        },
+        {
+          "key": "char-136074",
+          "anilist_id": 136074,
+          "name": "Ju-Hui Lee",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b136074-pLyumEnxjL7P.png"
+        },
+        {
+          "key": "char-138791",
+          "anilist_id": 138791,
+          "name": "Jin-A Seong",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b138791-IngjgBQqGMWc.png"
+        },
+        {
+          "key": "char-138792",
+          "anilist_id": 138792,
+          "name": "Geon-Hui Go",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b138792-TXFrDA1wpbmo.png"
+        }
+      ]
+    },
+    {
+      "anilist_id": 101517,
+      "title": "Jujutsu Kaisen",
+      "characters": [
+        {
+          "key": "char-127691",
+          "anilist_id": 127691,
+          "name": "Satoru Gojou",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b127691-9zqh1xpIubn7.png"
+        },
+        {
+          "key": "char-127212",
+          "anilist_id": 127212,
+          "name": "Yuuji Itadori",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b127212-FVm2tD0erQ5B.png"
+        },
+        {
+          "key": "char-126635",
+          "anilist_id": 126635,
+          "name": "Megumi Fushiguro",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b126635-L0y3I92JSUkN.png"
+        },
+        {
+          "key": "char-133700",
+          "anilist_id": 133700,
+          "name": "Nobara Kugisaki",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b133700-f6sOO3TcgLV6.png"
+        },
+        {
+          "key": "char-133704",
+          "anilist_id": 133704,
+          "name": "Kento Nanami",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b133704-8wLTGjc234q2.png"
+        },
+        {
+          "key": "char-134167",
+          "anilist_id": 134167,
+          "name": "Maki Zenin",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b134167-5TCytk45YByD.png"
+        },
+        {
+          "key": "char-133701",
+          "anilist_id": 133701,
+          "name": "Sukuna",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b133701-rCQuDpHr3UZL.png"
+        },
+        {
+          "key": "char-129571",
+          "anilist_id": 129571,
+          "name": "Yuuta Okkotsu",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b129571-GHJk7gviHOOw.jpg"
+        }
+      ]
+    },
+    {
+      "anilist_id": 30002,
+      "title": "Berserk",
+      "characters": [
+        {
+          "key": "char-422",
+          "anilist_id": 422,
+          "name": "Guts",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b422-XTaiTuvRohsV.png"
+        },
+        {
+          "key": "char-424",
+          "anilist_id": 424,
+          "name": "Griffith",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b424-Jfrsf8I7zBps.png"
+        },
+        {
+          "key": "char-423",
+          "anilist_id": 423,
+          "name": "Casca",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b423-AmVFCaJJOBsc.png"
+        },
+        {
+          "key": "char-5060",
+          "anilist_id": 5060,
+          "name": "Puck",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b5060-PWn2hc2nBy9J.jpg"
+        },
+        {
+          "key": "char-7857",
+          "anilist_id": 7857,
+          "name": "Farnese de Vandimion",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b7857-W7WpcGlw2aeH.png"
+        },
+        {
+          "key": "char-7864",
+          "anilist_id": 7864,
+          "name": "Schierke",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b7864-GYAwPktajKmt.png"
+        },
+        {
+          "key": "char-5059",
+          "anilist_id": 5059,
+          "name": "Serpico",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b5059-wWVkoasyfJNk.png"
+        },
+        {
+          "key": "char-7859",
+          "anilist_id": 7859,
+          "name": "Isidro",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b7859-ThWoSQUjRlKU.png"
+        }
+      ]
+    },
+    {
+      "anilist_id": 30013,
+      "title": "One Piece",
+      "characters": [
+        {
+          "key": "char-40",
+          "anilist_id": 40,
+          "name": "Luffy Monkey",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b40-MNypXsxSRb1R.png"
+        },
+        {
+          "key": "char-62",
+          "anilist_id": 62,
+          "name": "Zoro Roronoa",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b62-S7oAeA9WInjV.png"
+        },
+        {
+          "key": "char-305",
+          "anilist_id": 305,
+          "name": "Sanji",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b305-6lisPmHtCnLT.png"
+        },
+        {
+          "key": "char-61",
+          "anilist_id": 61,
+          "name": "Robin Nico",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b61-ywXUyyocEEqt.png"
+        },
+        {
+          "key": "char-723",
+          "anilist_id": 723,
+          "name": "Nami",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b723-vp5hPptgnNEC.png"
+        },
+        {
+          "key": "char-309",
+          "anilist_id": 309,
+          "name": "Chopper Tony Tony",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b309-H64NhbJ2ywIQ.jpg"
+        },
+        {
+          "key": "char-724",
+          "anilist_id": 724,
+          "name": "Usopp",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b724-GFGgI9AJQkfy.jpg"
+        },
+        {
+          "key": "char-5627",
+          "anilist_id": 5627,
+          "name": "Brook",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b5627-av8oD3zhKvDl.png"
+        }
+      ]
+    },
+    {
+      "anilist_id": 53390,
+      "title": "Attack on Titan",
+      "characters": [
+        {
+          "key": "char-45627",
+          "anilist_id": 45627,
+          "name": "Levi",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b45627-CR68RyZmddGG.png"
+        },
+        {
+          "key": "char-40882",
+          "anilist_id": 40882,
+          "name": "Eren Yeager",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b40882-dsj7IP943WFF.jpg"
+        },
+        {
+          "key": "char-40881",
+          "anilist_id": 40881,
+          "name": "Mikasa Ackerman",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b40881-F3gr1PkreDvj.png"
+        },
+        {
+          "key": "char-46494",
+          "anilist_id": 46494,
+          "name": "Armin Arlert",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b46494-g7xYYuBtYPnO.png"
+        },
+        {
+          "key": "char-71121",
+          "anilist_id": 71121,
+          "name": "Hange Zoe",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b71121-7R7CnQd3lHgt.png"
+        },
+        {
+          "key": "char-46496",
+          "anilist_id": 46496,
+          "name": "Erwin Smith",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b46496-Mu86MENd5wNB.png"
+        },
+        {
+          "key": "char-125659",
+          "anilist_id": 125659,
+          "name": "Gabi Braun",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b125659-O37MZQWibV7g.png"
+        },
+        {
+          "key": "char-45887",
+          "anilist_id": 45887,
+          "name": "Sasha Blouse",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b45887-QPtJH0KwqthW.jpg"
+        }
+      ]
+    },
+    {
+      "anilist_id": 87216,
+      "title": "Demon Slayer: Kimetsu no Yaiba",
+      "characters": [
+        {
+          "key": "char-126071",
+          "anilist_id": 126071,
+          "name": "Tanjirou Kamado",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b126071-BTNEc1nRIv68.png"
+        },
+        {
+          "key": "char-129130",
+          "anilist_id": 129130,
+          "name": "Inosuke Hashibira",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/n129130-SJC0Kn1DU39E.jpg"
+        },
+        {
+          "key": "char-127518",
+          "anilist_id": 127518,
+          "name": "Nezuko Kamado",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b127518-NRlq1CQ1v1ro.png"
+        },
+        {
+          "key": "char-129131",
+          "anilist_id": 129131,
+          "name": "Zenitsu Agatsuma",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b129131-FZrQ7lSlxmEr.png"
+        },
+        {
+          "key": "char-130050",
+          "anilist_id": 130050,
+          "name": "Giyuu Tomioka",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b130050-qsLThJs5VIbz.png"
+        },
+        {
+          "key": "char-129133",
+          "anilist_id": 129133,
+          "name": "Kyoujurou Rengoku",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b129133-VlTPowwt68rJ.png"
+        },
+        {
+          "key": "char-136070",
+          "anilist_id": 136070,
+          "name": "Shinobu Kochou",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b136070-MC9LLxJsHyHE.png"
+        },
+        {
+          "key": "char-136071",
+          "anilist_id": 136071,
+          "name": "Tengen Uzui",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b136071-99Kexnnn2PiV.png"
+        }
+      ]
+    },
+    {
+      "anilist_id": 63327,
+      "title": "Tokyo Ghoul",
+      "characters": [
+        {
+          "key": "char-87275",
+          "anilist_id": 87275,
+          "name": "Ken Kaneki",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b87275-mb13EWZBdbh3.png"
+        },
+        {
+          "key": "char-87277",
+          "anilist_id": 87277,
+          "name": "Touka Kirishima",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b87277-oUaqrI1iBzu6.png"
+        },
+        {
+          "key": "char-88407",
+          "anilist_id": 88407,
+          "name": "Koutarou Amon",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b88407-YwE6D75Xskxl.png"
+        },
+        {
+          "key": "char-88412",
+          "anilist_id": 88412,
+          "name": "Juuzou Suzuya",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b88412-sIOJUnIkyFRe.png"
+        },
+        {
+          "key": "char-88421",
+          "anilist_id": 88421,
+          "name": "Hideyoshi Nagachika",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b88421-F8yaeVfHjwYn.png"
+        },
+        {
+          "key": "char-88946",
+          "anilist_id": 88946,
+          "name": "Kishou Arima",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b88946-YbTQAGJAdpoH.jpg"
+        },
+        {
+          "key": "char-88414",
+          "anilist_id": 88414,
+          "name": "Uta",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b88414-r2Xd7jJeMrvR.jpg"
+        },
+        {
+          "key": "char-88411",
+          "anilist_id": 88411,
+          "name": "Ayato Kirishima",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b88411-dI6vqLy4pvHK.png"
+        }
+      ]
+    },
+    {
+      "anilist_id": 34632,
+      "title": "Goodnight Punpun",
+      "characters": [
+        {
+          "key": "char-17706",
+          "anilist_id": 17706,
+          "name": "Punpun Onodera",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b17706-9OF3wt3wnO6s.png"
+        },
+        {
+          "key": "char-22726",
+          "anilist_id": 22726,
+          "name": "Aiko Tanaka",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b22726-S7mGKZn16Djh.png"
+        },
+        {
+          "key": "char-58443",
+          "anilist_id": 58443,
+          "name": "Sachi Nanjou",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b58443-DNpfQUX72UMs.png"
+        },
+        {
+          "key": "char-58561",
+          "anilist_id": 58561,
+          "name": "Masumi Seki",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b58561-Hcwu1q0xMZrJ.jpg"
+        },
+        {
+          "key": "char-21954",
+          "anilist_id": 21954,
+          "name": "Yuuichi Onodera",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/21954-HCjvJJ9m1cq6.jpg"
+        },
+        {
+          "key": "char-17703",
+          "anilist_id": 17703,
+          "name": "Kamisama",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/n17703-DPNetEKYSTCu.png"
+        },
+        {
+          "key": "char-22653",
+          "anilist_id": 22653,
+          "name": "Kou Shimizu",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b22653-jEdvPv0MWKj6.png"
+        },
+        {
+          "key": "char-76836",
+          "anilist_id": 76836,
+          "name": "Toshiki Hoshikawa",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/76836.jpg"
+        }
+      ]
+    },
+    {
+      "anilist_id": 85486,
+      "title": "My Hero Academia",
+      "characters": [
+        {
+          "key": "char-89220",
+          "anilist_id": 89220,
+          "name": "Shouto Todoroki",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b89220-KNBwaVFAR8FD.png"
+        },
+        {
+          "key": "char-88892",
+          "anilist_id": 88892,
+          "name": "Katsuki Bakugou",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b88892-bdOha3lNcaN6.png"
+        },
+        {
+          "key": "char-89028",
+          "anilist_id": 89028,
+          "name": "Izuku Midoriya",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b89028-8w1I9o1ISHMg.png"
+        },
+        {
+          "key": "char-89224",
+          "anilist_id": 89224,
+          "name": "Toshinori Yagi",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b89224-K6KEuQAuYKzq.jpg"
+        },
+        {
+          "key": "char-89221",
+          "anilist_id": 89221,
+          "name": "Ochako Uraraka",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b89221-gSF2a4gPbG4m.png"
+        },
+        {
+          "key": "char-89226",
+          "anilist_id": 89226,
+          "name": "Tomura Shigaraki",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b89226-qGXqFthO4SM3.jpg"
+        },
+        {
+          "key": "char-89225",
+          "anilist_id": 89225,
+          "name": "Shouta Aizawa",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b89225-XBgvUhI9naVI.png"
+        },
+        {
+          "key": "char-89243",
+          "anilist_id": 89243,
+          "name": "Eijirou Kirishima",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b89243-R2WJlNuj3aEs.jpg"
+        }
+      ]
+    },
+    {
+      "anilist_id": 74347,
+      "title": "One-Punch Man",
+      "characters": [
+        {
+          "key": "char-73935",
+          "anilist_id": 73935,
+          "name": "Saitama",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b73935-ON5d0mAcrItd.jpg"
+        },
+        {
+          "key": "char-73979",
+          "anilist_id": 73979,
+          "name": "Genos",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b73979-tVi9maPID881.jpg"
+        },
+        {
+          "key": "char-81929",
+          "anilist_id": 81929,
+          "name": "Tatsumaki",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b81929-WPVp2LQoWgkc.png"
+        },
+        {
+          "key": "char-89277",
+          "anilist_id": 89277,
+          "name": "Garou",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b89277-xBGb4B5YISXg.png"
+        },
+        {
+          "key": "char-81931",
+          "anilist_id": 81931,
+          "name": "Fubuki",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b81931-fmouMoprPVbV.png"
+        },
+        {
+          "key": "char-74167",
+          "anilist_id": 74167,
+          "name": "Onsoku no Sonic",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b74167-FE8EtGtHUM77.png"
+        },
+        {
+          "key": "char-81935",
+          "anilist_id": 81935,
+          "name": "Satoru",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b81935-NGDgB9J4MMlF.png"
+        },
+        {
+          "key": "char-89156",
+          "anilist_id": 89156,
+          "name": "Bad",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b89156-kGKJyhWnCTHy.png"
+        }
+      ]
+    },
+    {
+      "anilist_id": 30656,
+      "title": "Vagabond",
+      "characters": [
+        {
+          "key": "char-6194",
+          "anilist_id": 6194,
+          "name": "Musashi Miyamoto",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b6194-HOyr8E7FCFHJ.png"
+        },
+        {
+          "key": "char-10731",
+          "anilist_id": 10731,
+          "name": "Kojirou Sasaki",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b10731-qqAJQX9TeSvJ.png"
+        },
+        {
+          "key": "char-8134",
+          "anilist_id": 8134,
+          "name": "Matahachi Honiden",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b8134-CrWGxQ3aeqeD.png"
+        },
+        {
+          "key": "char-14182",
+          "anilist_id": 14182,
+          "name": "Soho Takuan",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b14182-v8L5jrWWVvXt.png"
+        },
+        {
+          "key": "char-9482",
+          "anilist_id": 9482,
+          "name": "Otsu",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/9482.jpg"
+        },
+        {
+          "key": "char-22926",
+          "anilist_id": 22926,
+          "name": "Inshun Hozoin",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/22926.jpg"
+        },
+        {
+          "key": "char-10836",
+          "anilist_id": 10836,
+          "name": "Baiken Shishido",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/10836.jpg"
+        },
+        {
+          "key": "char-25810",
+          "anilist_id": 25810,
+          "name": "Jisai Kanemaki",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b25810-8lFD984rv7dq.png"
+        }
+      ]
+    },
+    {
+      "anilist_id": 108556,
+      "title": "SPY x FAMILY",
+      "characters": [
+        {
+          "key": "char-138102",
+          "anilist_id": 138102,
+          "name": "Yor Forger",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b138102-ZOAu9jI2d5ke.png"
+        },
+        {
+          "key": "char-138100",
+          "anilist_id": 138100,
+          "name": "Anya Forger",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b138100-4Li0tWRCa5bQ.png"
+        },
+        {
+          "key": "char-138101",
+          "anilist_id": 138101,
+          "name": "Loid Forger",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b138101-7NCB0Md8zA6G.png"
+        },
+        {
+          "key": "char-169679",
+          "anilist_id": 169679,
+          "name": "Bond",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b169679-EFPubVtZFYom.jpg"
+        },
+        {
+          "key": "char-150424",
+          "anilist_id": 150424,
+          "name": "Damian Desmond",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b150424-4B4psF6I4dgO.png"
+        },
+        {
+          "key": "char-184936",
+          "anilist_id": 184936,
+          "name": "Fiona Frost",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b184936-kVn06kjZly6H.png"
+        },
+        {
+          "key": "char-150425",
+          "anilist_id": 150425,
+          "name": "Yuuri Briar",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b150425-mP852peLh9eS.jpg"
+        },
+        {
+          "key": "char-150423",
+          "anilist_id": 150423,
+          "name": "Becky Blackbell",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b150423-RxXwrHzeLCss.jpg"
+        }
+      ]
+    },
+    {
+      "anilist_id": 30642,
+      "title": "Vinland Saga",
+      "characters": [
+        {
+          "key": "char-10138",
+          "anilist_id": 10138,
+          "name": "Thorfinn Karlsefni",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b10138-zOPrka0ddZOR.png"
+        },
+        {
+          "key": "char-13020",
+          "anilist_id": 13020,
+          "name": "Askeladd",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b13020-ZdiYlNmpRUNS.png"
+        },
+        {
+          "key": "char-17440",
+          "anilist_id": 17440,
+          "name": "Thorkell",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b17440-XvYe5JY862ZT.png"
+        },
+        {
+          "key": "char-17438",
+          "anilist_id": 17438,
+          "name": "Canute Svenson",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b17438-NwyOSMxycmck.png"
+        },
+        {
+          "key": "char-13021",
+          "anilist_id": 13021,
+          "name": "Thors Snorresson",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b13021-XJAVDHwMWek2.png"
+        },
+        {
+          "key": "char-28030",
+          "anilist_id": 28030,
+          "name": "Einar",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b28030-APYJLr7FvqtM.jpg"
+        },
+        {
+          "key": "char-89269",
+          "anilist_id": 89269,
+          "name": "Hild",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b89269-X04rdrY6AcMa.jpg"
+        },
+        {
+          "key": "char-79913",
+          "anilist_id": 79913,
+          "name": "Hebi",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b79913-FKEmQ3dutqp3.jpg"
+        }
+      ]
+    },
+    {
+      "anilist_id": 119257,
+      "title": "Omniscient Reader",
+      "characters": [
+        {
+          "key": "char-180887",
+          "anilist_id": 180887,
+          "name": "Dok-Ja Kim",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b180887-s9sJWFuO18J8.png"
+        },
+        {
+          "key": "char-180901",
+          "anilist_id": 180901,
+          "name": "Su-Yeong Han",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b180901-vEAE20MjhHA0.png"
+        },
+        {
+          "key": "char-180892",
+          "anilist_id": 180892,
+          "name": "Jung-Hyeok Yu",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b180892-P9NUpKANX4W5.png"
+        },
+        {
+          "key": "char-187671",
+          "anilist_id": 187671,
+          "name": "Uriel",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b187671-VHdLqYhm0nIp.jpg"
+        },
+        {
+          "key": "char-189848",
+          "anilist_id": 189848,
+          "name": "Hee-Won Jung",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b189848-SD6SN8SRLagc.png"
+        },
+        {
+          "key": "char-190233",
+          "anilist_id": 190233,
+          "name": "Sang-A Yu",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b190233-FSfFRBbPcTkg.png"
+        },
+        {
+          "key": "char-187669",
+          "anilist_id": 187669,
+          "name": "Bihyeong",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b187669-2OCbotgIwaJw.png"
+        },
+        {
+          "key": "char-190232",
+          "anilist_id": 190232,
+          "name": "Ji-Hye Lee",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b190232-4Bk2ehbvIecE.jpg"
+        }
+      ]
+    },
+    {
+      "anilist_id": 87423,
+      "title": "The Promised Neverland",
+      "characters": [
+        {
+          "key": "char-121724",
+          "anilist_id": 121724,
+          "name": "Ray",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b121724-SJTdODjeO7e6.jpg"
+        },
+        {
+          "key": "char-121700",
+          "anilist_id": 121700,
+          "name": "Norman",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b121700-CRwKIlcBcjbv.jpg"
+        },
+        {
+          "key": "char-121725",
+          "anilist_id": 121725,
+          "name": "Emma",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b121725-LQciVJOjnMVh.png"
+        },
+        {
+          "key": "char-126475",
+          "anilist_id": 126475,
+          "name": "Phil",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b126475-EqxsU9P6ajKE.jpg"
+        },
+        {
+          "key": "char-121701",
+          "anilist_id": 121701,
+          "name": "Isabella",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b121701-hP5hanKRUH9u.png"
+        },
+        {
+          "key": "char-126503",
+          "anilist_id": 126503,
+          "name": "Ojisan",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b126503-vyui6Y5ErkVL.png"
+        },
+        {
+          "key": "char-126498",
+          "anilist_id": 126498,
+          "name": "Mujika",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b126498-w5eif6lqQLoC.jpg"
+        },
+        {
+          "key": "char-121702",
+          "anilist_id": 121702,
+          "name": "Krone",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b121702-yOmK9dyvOvVL.png"
+        }
+      ]
+    },
+    {
+      "anilist_id": 106130,
+      "title": "Blue Lock",
+      "characters": [
+        {
+          "key": "char-140856",
+          "anilist_id": 140856,
+          "name": "Yoichi Isagi",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b140856-wVzKSyvU7R5B.png"
+        },
+        {
+          "key": "char-162213",
+          "anilist_id": 162213,
+          "name": "Meguru Bachira",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b162213-4czykzdxmWG6.png"
+        },
+        {
+          "key": "char-162969",
+          "anilist_id": 162969,
+          "name": "Seishirou Nagi",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b162969-WGnGyVQrFi0X.png"
+        },
+        {
+          "key": "char-167444",
+          "anilist_id": 167444,
+          "name": "Hyouma Chigiri",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b167444-JTHkkJAX4E3q.png"
+        },
+        {
+          "key": "char-169395",
+          "anilist_id": 169395,
+          "name": "Rin Itoshi",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b169395-oYTkJnimI3Eu.png"
+        },
+        {
+          "key": "char-169401",
+          "anilist_id": 169401,
+          "name": "Shouei Barou",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b169401-jeepvEsqW4Ns.png"
+        },
+        {
+          "key": "char-162214",
+          "anilist_id": 162214,
+          "name": "Rensuke Kunigami",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b162214-9x9Q3A9rxpx8.png"
+        },
+        {
+          "key": "char-268963",
+          "anilist_id": 268963,
+          "name": "Michael Kaiser",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b268963-0i8SgRcs6ibf.png"
+        }
+      ]
+    },
+    {
+      "anilist_id": 72451,
+      "title": "Horimiya",
+      "characters": [
+        {
+          "key": "char-66173",
+          "anilist_id": 66173,
+          "name": "Izumi Miyamura",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b66173-g8eU1LGWPB8O.png"
+        },
+        {
+          "key": "char-66171",
+          "anilist_id": 66171,
+          "name": "Kyouko Hori",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b66171-o2vk3689wWFK.png"
+        },
+        {
+          "key": "char-66963",
+          "anilist_id": 66963,
+          "name": "Yuki Yoshikawa",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b66963-JBKCtpgwdgkG.png"
+        },
+        {
+          "key": "char-66965",
+          "anilist_id": 66965,
+          "name": "Remi Ayasaki",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b66965-Kfqui6IitXaL.png"
+        },
+        {
+          "key": "char-89726",
+          "anilist_id": 89726,
+          "name": "Kyousuke Hori",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b89726-NS2ZmYjp1Mnr.jpg"
+        },
+        {
+          "key": "char-66961",
+          "anilist_id": 66961,
+          "name": "Tooru Ishikawa",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b66961-VZV5IwKUwYfp.png"
+        },
+        {
+          "key": "char-72453",
+          "anilist_id": 72453,
+          "name": "Akane Yanagi",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b72453-f9gRbQBUjKo6.png"
+        },
+        {
+          "key": "char-66967",
+          "anilist_id": 66967,
+          "name": "Shuu Iura",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b66967-driczOA04cxe.png"
+        }
+      ]
+    },
+    {
+      "anilist_id": 30012,
+      "title": "Bleach",
+      "characters": [
+        {
+          "key": "char-5",
+          "anilist_id": 5,
+          "name": "Ichigo Kurosaki",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b5-a7bkJgjhhigE.png"
+        },
+        {
+          "key": "char-6",
+          "anilist_id": 6,
+          "name": "Rukia Kuchiki",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b6-25WoBeWMZXBc.png"
+        },
+        {
+          "key": "char-7",
+          "anilist_id": 7,
+          "name": "Orihime Inoue",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b7-JdR4betokDjR.jpg"
+        },
+        {
+          "key": "char-906",
+          "anilist_id": 906,
+          "name": "Renji Abarai",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b906-ImRjx5HFM8X6.png"
+        },
+        {
+          "key": "char-564",
+          "anilist_id": 564,
+          "name": "Uryuu Ishida",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b564-a6LJitrjSfKC.jpg"
+        },
+        {
+          "key": "char-575",
+          "anilist_id": 575,
+          "name": "Yasutora Sado",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/575.jpg"
+        },
+        {
+          "key": "char-210",
+          "anilist_id": 210,
+          "name": "Kisuke Urahara",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b210-mw01NrQfRjzT.png"
+        },
+        {
+          "key": "char-1086",
+          "anilist_id": 1086,
+          "name": "Sousuke Aizen",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b1086-qR9218BjZTC0.png"
+        }
+      ]
+    },
+    {
+      "anilist_id": 86635,
+      "title": "Kaguya-sama: Love is War",
+      "characters": [
+        {
+          "key": "char-120649",
+          "anilist_id": 120649,
+          "name": "Kaguya Shinomiya",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b120649-NPaWaIpWy60E.png"
+        },
+        {
+          "key": "char-121103",
+          "anilist_id": 121103,
+          "name": "Chika Fujiwara",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b121103-UGLxT8utLPnq.png"
+        },
+        {
+          "key": "char-125886",
+          "anilist_id": 125886,
+          "name": "Miko Iino",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b125886-TQbmqAaSgBLS.png"
+        },
+        {
+          "key": "char-121102",
+          "anilist_id": 121102,
+          "name": "Yuu Ishigami",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b121102-tiQFxnSEIAwm.png"
+        },
+        {
+          "key": "char-121101",
+          "anilist_id": 121101,
+          "name": "Miyuki Shirogane",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b121101-Q8HzKP15At2d.png"
+        },
+        {
+          "key": "char-121104",
+          "anilist_id": 121104,
+          "name": "Ai Hayasaka",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b121104-7TYRl3EEsDYU.png"
+        },
+        {
+          "key": "char-126144",
+          "anilist_id": 126144,
+          "name": "Kei Shirogane",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b126144-4fc2sYUVFKOJ.png"
+        },
+        {
+          "key": "char-134328",
+          "anilist_id": 134328,
+          "name": "Maki Shijo",
+          "image_url": "https://s4.anilist.co/file/anilistcdn/character/large/b134328-s3cEgqb5MEbh.png"
+        }
+      ]
+    }
+  ]
+}

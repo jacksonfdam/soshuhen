@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import CurrentProfile, db_session
 from app.enums import Provider
-from app.profiles import AVATAR_KEYS, hash_pin, valid_pin, verify_pin
+from app.profiles import hash_pin, valid_avatar, valid_pin, verify_pin
 from app.providers import get_source, syncing_providers
 from app.providers.tokens import store_token
 from app.series_removal import delete_profile
@@ -22,7 +22,7 @@ COLUMNS = "id, name, avatar, pin_hash is not null as has_pin, is_manager, positi
 
 
 def _avatar(value: str | None) -> str | None:
-    if value is not None and value not in AVATAR_KEYS:
+    if value is not None and not valid_avatar(value):
         raise ValueError(f"unknown avatar {value!r}")
     return value
 

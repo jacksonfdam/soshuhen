@@ -1,0 +1,3 @@
+# AniList manga ids to add to the character avatars, one per line, after the
+# twenty most popular. Find an id in the series URL on anilist.co/manga/<id>.
+# Re-run scripts/build_avatar_catalogue.py after editing and commit the result.

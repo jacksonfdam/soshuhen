@@ -2,7 +2,8 @@ import { useId, useState } from 'react'
 
 import type { Profile } from '../../lib/api'
 import { AVATAR_KEYS, profilePatch, validName, validPin, type ProfileDraft } from '../../lib/profiles'
-import { Avatar, Button } from '../../ui'
+import { Button } from '../../ui'
+import { AvatarPicker } from './AvatarPicker'
 
 const INPUT =
   'w-full rounded-lg bg-surface-container-lowest px-space-md py-space-sm text-body-md text-on-surface shadow-inner focus:outline-hidden focus:ring-2 focus:ring-primary'
@@ -63,27 +64,11 @@ export function ProfileEditor({
         />
       </label>
 
-      <fieldset className="flex flex-col gap-space-xs">
-        <legend className="mb-space-xs text-label-md text-on-surface">Avatar</legend>
-        <div className="grid grid-cols-6 gap-space-sm">
-          {AVATAR_KEYS.map((key) => (
-            <label
-              key={key}
-              className={`w-fit cursor-pointer justify-self-center rounded-full p-0.5 ${draft.avatar === key ? 'ring-2 ring-primary' : 'ring-1 ring-transparent hover:ring-outline'}`}
-            >
-              <input
-                type="radio"
-                name={`${ids}-avatar`}
-                value={key}
-                checked={draft.avatar === key}
-                onChange={() => setDraft({ ...draft, avatar: key })}
-                className="sr-only"
-              />
-              <Avatar avatar={key} name={key} size="md" />
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <AvatarPicker
+        value={draft.avatar}
+        name={`${ids}-avatar`}
+        onChange={(avatar) => setDraft({ ...draft, avatar })}
+      />
 
       <label className="flex flex-col gap-space-xs" htmlFor={`${ids}-pin`}>
         <span className="text-label-md text-on-surface">PIN (4 to 6 digits, optional)</span>

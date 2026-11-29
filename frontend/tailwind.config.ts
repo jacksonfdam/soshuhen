@@ -130,6 +130,8 @@ export default {
       },
       // prose-column: about seventy characters a line, the measure books use.
       maxWidth: { canvas: '1440px', 'prose-column': '40rem' },
+      // The avatar picker scrolls inside the form rather than pushing Save off the screen.
+      maxHeight: { 'avatar-picker': '24rem' },
       boxShadow: {
         card: '0 8px 24px -4px rgba(0, 0, 0, 0.45)',
         overlay: '0 20px 40px -12px rgba(208, 188, 255, 0.12)',
