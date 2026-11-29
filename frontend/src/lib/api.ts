@@ -82,6 +82,22 @@ export interface SourceSearch {
 }
 
 /** A person using this server. The PIN itself never leaves the server. */
+export interface AvatarCharacter {
+  key: string
+  name: string
+}
+
+export interface AvatarSeries {
+  anilist_id: number
+  title: string
+  characters: AvatarCharacter[]
+}
+
+export interface AvatarCatalogue {
+  original: string[]
+  series: AvatarSeries[]
+}
+
 export interface Profile {
   id: number
   name: string
@@ -1336,6 +1352,7 @@ export const api = {
       headers: profileHeaders(profileId),
     }),
   profiles: () => request<Profile[]>('/api/profiles'),
+  avatars: () => request<AvatarCatalogue>('/api/avatars'),
   createProfile: (body: { name: string; avatar: string; pin?: string }) =>
     request<Profile>('/api/profiles', { method: 'POST', body: JSON.stringify(body) }),
   updateProfile: (id: number, patch: ProfilePatch) =>

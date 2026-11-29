@@ -86,3 +86,12 @@ test('reordering with gaps keeps everyone else in place', () => {
     { id: 3, position: 3 },
   ])
 })
+
+test('avatarUrl serves a character through the server', () => {
+  assert.equal(avatarUrl('char-40'), '/api/avatars/char-40/image')
+})
+
+test('avatarUrl falls back for a malformed character key', () => {
+  assert.equal(avatarUrl('char-../x'), '/avatars/avatar-01.svg')
+  assert.equal(avatarUrl('char-'), '/avatars/avatar-01.svg')
+})

@@ -1,14 +1,22 @@
 import type { Profile, ProfilePatch } from './api.ts'
 
-/** Keys the server accepts; the art is `public/avatars/<key>.svg`. */
+/** The original faces; the art is `public/avatars/<key>.svg`. */
 export const AVATAR_KEYS: readonly string[] = Array.from(
   { length: 12 },
   (_, index) => `avatar-${String(index + 1).padStart(2, '0')}`,
 )
 
+/** Drawn when a key resolves to nothing, or its picture cannot be loaded. */
+export const FALLBACK_AVATAR_URL = `/avatars/${AVATAR_KEYS[0]}.svg`
+
+/** A character from the server's catalogue: its picture comes from the server's cache, never AniList. */
+const CHARACTER_KEY = /^char-\d+$/
+
 export function avatarUrl(key: string): string {
+  if (AVATAR_KEYS.includes(key)) return `/avatars/${key}.svg`
+  if (CHARACTER_KEY.test(key)) return `/api/avatars/${key}/image`
   // A key the art no longer has still draws a face rather than a broken image.
-  return `/avatars/${AVATAR_KEYS.includes(key) ? key : AVATAR_KEYS[0]}.svg`
+  return FALLBACK_AVATAR_URL
 }
 
 export function validPin(pin: string): boolean {
