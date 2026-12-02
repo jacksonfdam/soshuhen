@@ -22,8 +22,9 @@ private data class JobEventData(
     val message: String? = null,
 )
 
-// The stream's own greeting and keepalive say nothing about any job.
-private val CONTROL = setOf("hello", "ping")
+// The keepalive says nothing. The greeting is kept: it says the stream is
+// connected, and anything that ended before then has to be read off a reload.
+private val CONTROL = setOf("ping")
 
 /** Collects one frame's lines until the blank line that ends it. */
 private class Frame {
@@ -72,7 +73,12 @@ fun SoshuhenApi.jobEvents(): Flow<JobEvent> = flow {
         header(HttpHeaders.Accept, "text/event-stream")
         // The shared client's 15 s request timeout covers the whole body, and
         // this body is meant to stay open for as long as the screen waits.
-        timeout { requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS }
+        // OkHttp's own 10 s read timeout would cut it between the server's pings,
+        // which come every 20 s at the latest: a stalled socket is what to detect.
+        timeout {
+            requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
+            socketTimeoutMillis = 45_000
+        }
     }.execute { response ->
         if (response.status.value !in 200..299) throw ApiException(response.status.value)
         val channel = response.bodyAsChannel()

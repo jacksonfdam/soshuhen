@@ -39,12 +39,17 @@ class JobEventsTest {
         )
     }
 
+    // The greeting is kept: it says the stream is connected, and whatever ended
+    // before it has to be read off a reload, not waited for.
     @Test
-    fun dropsHelloPingAndBrokenData() {
-        val lines = """
-            event: hello
-            data: {"ok":true}
+    fun keepsHello() {
+        val events = parseSse(listOf("event: hello", """data: {"ok":true}""", ""))
+        assertEquals(listOf(JobEvent("hello", null, null, null)), events)
+    }
 
+    @Test
+    fun dropsPingAndBrokenData() {
+        val lines = """
             event: ping
             data: {}
 
@@ -81,5 +86,8 @@ class JobEventsTest {
             HttpTimeoutConfig.INFINITE_TIMEOUT_MS,
             request.getCapabilityOrNull(HttpTimeoutCapability)?.requestTimeoutMillis,
         )
+        // OkHttp's own 10 s read timeout would cut the stream between the
+        // server's pings, which come every 20 s at the latest.
+        assertEquals(45_000L, request.getCapabilityOrNull(HttpTimeoutCapability)?.socketTimeoutMillis)
     }
 }
