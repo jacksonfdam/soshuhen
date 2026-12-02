@@ -87,4 +87,30 @@ class DownloadRulesTest {
         assertTrue(missingOnDevice(emptyList(), listOf(volume("downloaded", availability = Availability.OnServer))))
         assertFalse(missingOnDevice(listOf(chapter("downloaded", Availability.OnDevice)), listOf(volume("known"))))
     }
+
+    // A row that could not download keeps saying so after another row is asked
+    // for, which starts a fresh job and forgets the series' last outcome.
+    @Test fun aRememberedFailureOutlivesTheNextRequest() {
+        val requested = Requested(chapters = setOf(1L), failedChapters = setOf(1L), lastEvent = null)
+        assertEquals(DownloadNote.CouldNotDownload, chapterNote(chapter("known"), requested))
+    }
+
+    @Test fun aRememberedFailureAskedAgainShowsItsNewState() {
+        val requested = Requested(chapters = setOf(1L), failedChapters = setOf(1L))
+        assertEquals(DownloadNote.Queued, chapterNote(chapter("queued"), requested))
+    }
+
+    @Test fun rememberRecordsOnlyRowsThatGaveUp() {
+        val rows = listOf(
+            ChapterRow(id = 1, number = 1.0, title = null, read = false, availability = Availability.NotDownloaded, state = "known"),
+            ChapterRow(id = 2, number = 2.0, title = null, read = false, availability = Availability.OnServer, state = "downloaded"),
+            ChapterRow(id = 3, number = 3.0, title = null, read = false, availability = Availability.NotDownloaded, state = "known"),
+        )
+        val volumes = listOf(volume("known", id = 4))
+        val requested = Requested(chapters = setOf(1L, 2L), volumes = setOf(4L), lastEvent = "job.done")
+        val settled = remember(requested, rows, volumes)
+        // 3 was never asked for here, and 2 arrived.
+        assertEquals(setOf(1L), settled.failedChapters)
+        assertEquals(setOf(4L), settled.failedVolumes)
+    }
 }

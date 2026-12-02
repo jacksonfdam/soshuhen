@@ -41,15 +41,21 @@ data class Requested(
     val volumes: Set<Long> = emptySet(),
     val lastEvent: String? = null,
     val message: String? = null,
+    // Rows already shown as Couldn't download. [lastEvent] is the series' and a
+    // new request clears it, so the outcome is kept per row until it is asked
+    // for again.
+    val failedChapters: Set<Long> = emptySet(),
+    val failedVolumes: Set<Long> = emptySet(),
 )
 
 /**
  * A job that saved some of its batch still ends `job.done`, so a row this screen
  * asked for that is back where it started has to be read as a failure.
  */
-fun noteFor(state: String?, asked: Boolean, requested: Requested): DownloadNote? = when {
+fun noteFor(state: String?, asked: Boolean, requested: Requested, failed: Boolean = false): DownloadNote? = when {
     state == "queued" -> DownloadNote.Queued
     state == "downloading" -> DownloadNote.Downloading
+    failed && state in GAVE_UP -> DownloadNote.CouldNotDownload
     !asked || state !in GAVE_UP -> null
     requested.lastEvent == RETRY -> DownloadNote.WillRetry
     requested.lastEvent == "job.done" || requested.lastEvent == "job.failed" -> DownloadNote.CouldNotDownload
@@ -62,3 +68,19 @@ fun keepListening(states: List<String?>, requested: Requested): Boolean =
 
 fun missingOnDevice(rows: List<ChapterRow>, volumes: List<VolumeRow>): Boolean =
     rows.any { it.availability == Availability.OnServer } || volumes.any { it.availability == Availability.OnServer }
+
+fun chapterNote(row: ChapterRow, requested: Requested): DownloadNote? =
+    noteFor(row.state, row.id in requested.chapters, requested, row.id in requested.failedChapters)
+
+fun volumeNote(row: VolumeRow, requested: Requested): DownloadNote? {
+    val id = row.id ?: return noteFor(row.state, false, requested)
+    return noteFor(row.state, id in requested.volumes, requested, id in requested.failedVolumes)
+}
+
+/** [requested] with every asked row that now reads Couldn't download kept as such. */
+fun remember(requested: Requested, chapters: List<ChapterRow>, volumes: List<VolumeRow>): Requested = requested.copy(
+    failedChapters = requested.failedChapters +
+        chapters.filter { chapterNote(it, requested) == DownloadNote.CouldNotDownload }.map { it.id },
+    failedVolumes = requested.failedVolumes +
+        volumes.filter { volumeNote(it, requested) == DownloadNote.CouldNotDownload }.mapNotNull { it.id },
+)
