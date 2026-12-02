@@ -73,7 +73,10 @@ class SoshuhenApi(val baseUrl: String, private val base: HttpClient, val profile
 
     // Set once on the client rather than at each call: a request that forgot
     // the header would act for the manager, and write to the manager's lists.
-    private val client: HttpClient =
+    private val client: HttpClient get() = httpClient
+
+    // Internal so the event stream, in its own file, sends the profile header too.
+    internal val httpClient: HttpClient =
         if (profileKey == 0L) base else base.config { defaultRequest { header(PROFILE_HEADER, profileKey.toString()) } }
 
     /** The same server, as another profile. A queued event is sent as whoever recorded it. */
