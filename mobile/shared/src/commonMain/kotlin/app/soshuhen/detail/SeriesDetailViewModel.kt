@@ -35,6 +35,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import app.soshuhen.api.jobEvents
+import app.soshuhen.core.ImportReport
+import app.soshuhen.core.SyncProgress
 
 data class DetailUi(
     val series: Series,
@@ -59,6 +64,18 @@ private class Remote(val detail: SeriesDetail, val resume: Resume?, val volumePr
 
 const val VOLUME_UNNAMED = "The server does not name its volumes yet. Update Soshuhen on the server to read them here."
 
+/**
+ * Downloads asked for from this screen: what was asked, the copy running for
+ * them (null when none), and [busy] while a request is on its way.
+ */
+data class DownloadUi(
+    val requested: Requested = Requested(),
+    val copying: SyncProgress? = null,
+    val busy: Boolean = false,
+)
+
+private const val ASK_FAILED = "Couldn't ask the server to download"
+
 /** A delete that would lose the only copy, waiting for the user to say so. */
 sealed interface OnlyCopy {
     data class Chapter(val id: Long) : OnlyCopy
@@ -78,6 +95,9 @@ class SeriesDetailViewModel(
     private val local: LocalStore,
     private val library: DeviceLibrary,
     sync: Sync? = null,
+    // Copies one series from the server, without the offload question a Sync
+    // ends with: that question after every finished download would be noise.
+    private val copy: (suspend (seriesId: Long, onStep: (SyncProgress) -> Unit) -> ImportReport)? = null,
 ) : ViewModel() {
     /** This series' own sync: copy what is missing, then ask about the server's copies. */
     val sync: SyncFlow? = sync?.let { s ->
@@ -127,6 +147,13 @@ class SeriesDetailViewModel(
 
     private var loading: Job? = null
     private var lastDetail: SeriesDetail? = null
+
+    private val _downloads = MutableStateFlow(DownloadUi())
+    val downloads: StateFlow<DownloadUi> = _downloads
+
+    private var listening: Job? = null
+
+    internal val isListening: Boolean get() = listening?.isActive == true
 
     private fun ui(remote: Remote, marked: Boolean, onDevice: List<DeviceChapter>, volumes: List<DeviceVolume>): DetailUi {
         val ids = onDevice.map { it.chapterId }.toSet()
@@ -259,24 +286,164 @@ class SeriesDetailViewModel(
     private fun load(client: SoshuhenApi) {
         // One request at a time, so a slow old answer cannot land on a new one.
         loading?.cancel()
-        loading = viewModelScope.launch {
-            val previous = remote.value
-            remote.value = try {
-                val json = client.seriesDetailJson(seriesId)
-                val detail = SoshuhenJson.decodeFromString<SeriesDetail>(json)
-                keep { local.saveDetail(seriesId, json) }
-                lastDetail = detail
-                LoadState.Loaded(Remote(detail, local.queuedPosition(seriesId) ?: serverResume(client), local.volumeProgress(seriesId)))
+        loading = viewModelScope.launch { reload(client) }
+    }
+
+    /** Waits for the reload, for callers that act on what it says; any `load` in flight is dropped. */
+    private suspend fun reloadNow(client: SoshuhenApi): SeriesDetail? {
+        loading?.cancel()
+        return reload(client)
+    }
+
+    /** The detail the server gave, or null when it could not be reached. */
+    private suspend fun reload(client: SoshuhenApi): SeriesDetail? {
+        val previous = remote.value
+        var fresh: SeriesDetail? = null
+        remote.value = try {
+            val json = client.seriesDetailJson(seriesId)
+            val detail = SoshuhenJson.decodeFromString<SeriesDetail>(json)
+            keep { local.saveDetail(seriesId, json) }
+            lastDetail = detail
+            fresh = detail
+            LoadState.Loaded(Remote(detail, local.queuedPosition(seriesId) ?: serverResume(client), local.volumeProgress(seriesId)))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            if (previous is LoadState.Loaded) previous.copy(refreshFailed = refreshFailure())
+            else local.detailSnapshot(seriesId)?.let {
+                lastDetail = it
+                LoadState.Loaded(Remote(it, local.resume(seriesId), local.volumeProgress(seriesId)), refreshFailed = OFFLINE)
+            }
+                ?: LoadState.Failed(FAILED_FIRST)
+        }
+        return fresh
+    }
+
+    fun requestChapter(row: ChapterRow) {
+        request(chapters = setOf(row.id)) { it.requestDownload(seriesId, row.number, row.number) }
+    }
+
+    fun requestVolume(row: VolumeRow) {
+        val id = row.id ?: return
+        request(volumes = setOf(id)) { it.requestVolumeDownload(id) }
+    }
+
+    /** Everything the server is missing: the chapters in one request, each volume in its own. */
+    fun requestMissing() {
+        val ui = loaded() ?: return
+        val volumes = ui.prose?.light.orEmpty().filter(::canRequest).mapNotNull { it.id }.toSet()
+        request(chapters = ui.rows.filter(::canRequest).map { it.id }.toSet(), volumes = volumes) { client ->
+            client.requestDownload(seriesId)
+            volumes.forEach { client.requestVolumeDownload(it) }
+        }
+    }
+
+    /** On queues what is missing and so waits for it like a download; off only stops future ones. */
+    fun setAutoDownload(on: Boolean) {
+        if (on) {
+            val ui = loaded() ?: return
+            request(chapters = ui.rows.filter(::canRequest).map { it.id }.toSet()) { it.setAutoDownload(seriesId, true) }
+            return
+        }
+        val client = api.value?.takeIf { atHome.value } ?: return
+        viewModelScope.launch {
+            try {
+                client.setAutoDownload(seriesId, false)
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
-                if (previous is LoadState.Loaded) previous.copy(refreshFailed = refreshFailure())
-                else local.detailSnapshot(seriesId)?.let {
-                    lastDetail = it
-                    LoadState.Loaded(Remote(it, local.resume(seriesId), local.volumeProgress(seriesId)), refreshFailed = OFFLINE)
-                }
-                    ?: LoadState.Failed(FAILED_FIRST)
+            } catch (e: Exception) {
+                _notice.value = "Couldn't change auto-download: ${e.message}"
             }
+            reloadNow(client)
+        }
+    }
+
+    private fun request(
+        chapters: Set<Long> = emptySet(),
+        volumes: Set<Long> = emptySet(),
+        call: suspend (SoshuhenApi) -> Unit,
+    ) {
+        val client = api.value?.takeIf { atHome.value } ?: return
+        val series = loaded()?.series ?: return
+        if (_downloads.value.busy) return
+        _downloads.update { it.copy(busy = true) }
+        viewModelScope.launch {
+            try {
+                // Marked first: what the server fetches for a tablet request is
+                // meant to reach the tablet, and only marked series are copied.
+                if (!local.isMarked(seriesId).first()) library.mark(series)
+                call(client)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _notice.value = "$ASK_FAILED: ${e.message}"
+                return@launch
+            } finally {
+                _downloads.update { it.copy(busy = false) }
+            }
+            // A fresh request is judged by its own job, not by the last one's outcome.
+            _downloads.update {
+                it.copy(requested = it.requested.copy(
+                    chapters = it.requested.chapters + chapters,
+                    volumes = it.requested.volumes + volumes,
+                    lastEvent = null,
+                    message = null,
+                ))
+            }
+            val detail = reloadNow(client) ?: return@launch
+            copyIfMissing(detail)
+            if (keepListening(states(detail), _downloads.value.requested)) listen(client)
+        }
+    }
+
+    private fun states(detail: SeriesDetail): List<String?> =
+        detail.chapters.map { it.state } + detail.volumes.map { it.state }
+
+    private fun listen(client: SoshuhenApi) {
+        if (isListening) return
+        listening = viewModelScope.launch {
+            // One reconnect: a stream that drops twice is a server or Wi-Fi gone,
+            // and the hourly background sync copies whatever lands meanwhile.
+            repeat(2) {
+                try {
+                    client.jobEvents().first { event -> !handle(client, event) }
+                    return@launch
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Ended or failed; try again, or give up below.
+                }
+            }
+            // So a row is not left saying Downloading for a job that has ended.
+            reloadNow(client)
+        }
+    }
+
+    /** True while there is still something to wait for. */
+    private suspend fun handle(client: SoshuhenApi, event: app.soshuhen.api.JobEvent): Boolean {
+        if (!concerns(event, seriesId)) return true
+        _downloads.update { it.copy(requested = it.requested.copy(lastEvent = event.event, message = event.message)) }
+        val detail = reloadNow(client) ?: return true
+        copyIfMissing(detail)
+        return keepListening(states(detail), _downloads.value.requested)
+    }
+
+    private suspend fun copyIfMissing(detail: SeriesDetail) {
+        val run = copy ?: return
+        if (_downloads.value.copying != null) return
+        val chapterIds = local.deviceChapters(seriesId).first().map { it.chapterId }.toSet()
+        val volumeIds = local.deviceVolumes(seriesId).first().map { it.volumeId }.toSet()
+        val volumes = if (detail.series.kind == "prose") proseRows(detail, chapterIds, volumeIds, null).light else emptyList()
+        if (!missingOnDevice(chapterRows(detail, chapterIds), volumes)) return
+        _downloads.update { it.copy(copying = SyncProgress.Starting) }
+        try {
+            run(seriesId) { step -> _downloads.update { it.copy(copying = step) } }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // The importer records its own problems; the background sync tries again.
+        } finally {
+            _downloads.update { it.copy(copying = null) }
         }
     }
 
