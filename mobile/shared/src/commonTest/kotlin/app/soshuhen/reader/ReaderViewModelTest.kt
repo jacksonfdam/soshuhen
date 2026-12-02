@@ -8,6 +8,7 @@ import app.soshuhen.api.soshuhenHttpClient
 import app.soshuhen.core.DeviceChapter
 import app.soshuhen.core.FakeChapterFolder
 import app.soshuhen.core.LocalStore
+import app.soshuhen.core.NOT_DOWNLOADED_AWAY
 import app.soshuhen.core.Outbox
 import app.soshuhen.core.testDatabase
 import app.soshuhen.db.SoshuhenDatabase
@@ -56,6 +57,9 @@ class ReaderViewModelTest {
 
     private val home = MutableStateFlow(false)
     private val api = MutableStateFlow<SoshuhenApi?>(null)
+    private var detailJson = Fixtures.DETAIL
+    // How the server answers chapter 12's manifest: a status, and the body when it is 200.
+    private var manifest12: Pair<HttpStatusCode, String> = HttpStatusCode.OK to """{"page_count": 4, "position": null}"""
 
     private fun pagesOf(count: Int): List<Path> = List(count) { "/cache/reader/$it.jpg".toPath() }
 
@@ -91,7 +95,14 @@ class ReaderViewModelTest {
                 requests += request.method to path
                 val json = headersOf(HttpHeaders.ContentType, "application/json")
                 when {
-                    path == "/api/series/1" -> respond(Fixtures.DETAIL, HttpStatusCode.OK, json)
+                    path == "/api/series/1" -> respond(detailJson, HttpStatusCode.OK, json)
+                    path == "/api/reader/chapters/12" -> manifest12.let { (status, body) ->
+                        if (body == "THROW") throw kotlinx.io.IOException("connection refused")
+                        when {
+                            status == HttpStatusCode.OK || body.isNotEmpty() -> respond(body, status, json)
+                            else -> respondError(status)
+                        }
+                    }
                     path == "/api/reader/chapters/13" ->
                         respond("""{"page_count": 7, "position": 2}""", HttpStatusCode.OK, json)
                     path == "/api/reader/series/1/prefs" && request.method == HttpMethod.Get ->
@@ -178,17 +189,86 @@ class ReaderViewModelTest {
         assertEquals(7, ui.pageCount)
         // No page asked for: the server's saved position is where reading resumes.
         assertEquals(2, ui.page)
-        assertEquals(11L, ui.previous)
+        // Chapter 12 is not downloaded, but at home the server streams it.
+        assertEquals(12L, ui.previous)
         assertNull(ui.next)
     }
 
-    @Test fun atHomeANotDownloadedChapterIsUnavailable() = runTest(dispatcher) {
+    @Test fun atHomeANotDownloadedChapterStreamsThroughTheServer() = runTest(dispatcher) {
         home.value = true
         val vm = reader(12)
         advanceUntilIdle()
-        assertEquals("Not downloaded on the server yet.", assertIs<ReaderState.Unavailable>(vm.state.value).message)
-        // Asking for its manifest would make the server fetch it from the source.
-        assertFalse(requests.any { it.second.startsWith("/api/reader/chapters/12") })
+        val ui = vm.ui()
+        assertEquals(PageSource.Server(api.value!!, 12, 4), ui.source)
+        assertEquals(0, ui.page)
+        assertTrue(requests.any { it.second == "/api/reader/chapters/12" })
+    }
+
+    // The server deleted its copy for a device, and this device no longer has it
+    // either: at home it streams like any chapter the server lacks.
+    @Test fun atHomeAnOffloadedChapterStreamsThroughTheServer() = runTest(dispatcher) {
+        home.value = true
+        detailJson = Fixtures.DETAIL.replace(
+            """{"id": 12, "number": 2.0, "title": null, "state": "known", "file_path": null}""",
+            """{"id": 12, "number": 2.0, "title": null, "state": "offloaded", "file_path": null}""",
+        )
+        check(detailJson != Fixtures.DETAIL) { "fixture did not change" }
+        val vm = reader(12)
+        advanceUntilIdle()
+        assertEquals(PageSource.Server(api.value!!, 12, 4), vm.ui().source)
+        assertTrue(requests.any { it.second == "/api/reader/chapters/12" })
+    }
+
+    @Test fun aDeviceCopyStillWinsAtHome() = runTest(dispatcher) {
+        home.value = true
+        onDevice(12, 2.0)
+        val vm = reader(12)
+        advanceUntilIdle()
+        assertIs<PageSource.Device>(vm.ui().source)
+        assertFalse(requests.any { it.second == "/api/reader/chapters/12" })
+    }
+
+    // No answer at all reads the same as the source not answering: try again in a moment.
+    @Test fun noAnswerIsUnreachable() = runTest(dispatcher) {
+        home.value = true
+        manifest12 = HttpStatusCode.OK to "THROW"
+        val vm = reader(12)
+        advanceUntilIdle()
+        assertEquals(SOURCE_UNREACHABLE, assertIs<ReaderState.Unavailable>(vm.state.value).message)
+    }
+
+    @Test fun theServersRefusalsArePlainWords() = runTest(dispatcher) {
+        home.value = true
+        val expected = mapOf(
+            HttpStatusCode.Gone to SOURCE_GONE,
+            HttpStatusCode.Conflict to NO_SOURCE,
+            HttpStatusCode.BadGateway to SOURCE_UNREACHABLE,
+            HttpStatusCode.NotFound to SERVER_FAILED,
+        )
+        for ((status, message) in expected) {
+            manifest12 = status to ""
+            val vm = reader(12)
+            advanceUntilIdle()
+            assertEquals(message, assertIs<ReaderState.Unavailable>(vm.state.value).message, status.toString())
+        }
+    }
+
+    // The bodies FastAPI really sends (routes_reader.service_errors): the reader
+    // must go by the status, not trip over a JSON body that is not a manifest.
+    @Test fun theServersRefusalsWithTheirRealBodies() = runTest(dispatcher) {
+        home.value = true
+        val expected = listOf(
+            Triple(HttpStatusCode.Gone, """{"detail":"no pages listed for https://src/c/12"}""", SOURCE_GONE),
+            Triple(HttpStatusCode.Conflict, """{"detail":"this series has no confirmed source yet"}""", NO_SOURCE),
+            Triple(HttpStatusCode.BadGateway, """{"detail":"could not list pages: ReadTimeout"}""", SOURCE_UNREACHABLE),
+            Triple(HttpStatusCode.NotFound, """{"detail":"chapter 12 not found"}""", SERVER_FAILED),
+        )
+        for ((status, body, message) in expected) {
+            manifest12 = status to body
+            val vm = reader(12)
+            advanceUntilIdle()
+            assertEquals(message, assertIs<ReaderState.Unavailable>(vm.state.value).message, status.toString())
+        }
     }
 
     @Test fun aMissingFileIsUnavailableAndForgotten() = runTest(dispatcher) {
@@ -343,7 +423,8 @@ class ReaderViewModelTest {
         home.value = true
         val atHome = reader(11)
         advanceUntilIdle()
-        assertEquals(13L, atHome.ui().next)
+        // At home the next chapter is 12, which the server streams although it has not downloaded it.
+        assertEquals(12L, atHome.ui().next)
         assertNull(atHome.ui().previous)
     }
 
@@ -398,7 +479,9 @@ class ReaderViewModelTest {
         advanceUntilIdle()
         // Not "copied the next time you are home": only a chapter the server
         // holds as a file is ever copied.
-        assertEquals("Not downloaded on the server yet.", assertIs<ReaderState.Unavailable>(vm.state.value).message)
+        assertEquals(NOT_DOWNLOADED_AWAY, assertIs<ReaderState.Unavailable>(vm.state.value).message)
+        // Away from home there is no server to ask.
+        assertFalse(requests.any { it.second == "/api/reader/chapters/12" })
     }
 
     @Test fun everySourceOpenedFromTheFolderIsClosed() = runTest(dispatcher) {

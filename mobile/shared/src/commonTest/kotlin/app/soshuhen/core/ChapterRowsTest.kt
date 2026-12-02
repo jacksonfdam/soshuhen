@@ -17,6 +17,22 @@ class ChapterRowsTest {
     @Test fun onServerAwaySaysItWillBeCopied() =
         assertEquals(NOT_ON_DEVICE, unreadableReason(row(Availability.OnServer), home = false))
 
+    @Test fun aNotDownloadedComicReadsAtHome() {
+        kotlin.test.assertTrue(comicReadable(row(Availability.NotDownloaded), home = true))
+        assertNull(unreadableReason(row(Availability.NotDownloaded), home = true, comic = true))
+    }
+
+    @Test fun aNotDownloadedComicAwaySaysHowToGetIt() =
+        assertEquals(
+            "Not downloaded on the server yet. Read it at home, or tap Download.",
+            unreadableReason(row(Availability.NotDownloaded), home = false, comic = true),
+        )
+
+    // The prose reader has no streaming path: a novel's web chapter keeps the old
+    // rule, and at home "read it at home" would be nonsense.
+    @Test fun novelChaptersKeepTheOldRule() =
+        assertEquals("Not downloaded on the server yet.", unreadableReason(row(Availability.NotDownloaded), home = true))
+
     @Test fun notDownloadedSaysSoEverywhere() {
         assertEquals(NOT_DOWNLOADED, unreadableReason(row(Availability.NotDownloaded), home = true))
         assertEquals(NOT_DOWNLOADED, unreadableReason(row(Availability.NotDownloaded), home = false))
@@ -41,7 +57,22 @@ class ChapterRowsTest {
         val row = chapterRows(detail).single()
         kotlin.test.assertEquals(Availability.NotDownloaded, row.availability)
         kotlin.test.assertEquals(REMOVED_FROM_SERVER, unreadableReason(row, home = true))
-        kotlin.test.assertEquals("Removed from server — download again from the web", REMOVED_FROM_SERVER)
+        // The app's own Download brings it back now; the web is no longer the only way.
+        kotlin.test.assertEquals("Removed from server. Tap Download to get it back.", REMOVED_FROM_SERVER)
+    }
+
+    // A comic the server offloaded streams at home like any chapter it lacks;
+    // away from home the reason is still that it was removed, not that it was never downloaded.
+    @Test fun anOffloadedComicReadsAtHomeAndSaysRemovedAway() {
+        val detail = app.soshuhen.api.SeriesDetail(
+            app.soshuhen.api.Series(id = 1, title = "S", slug = "s"),
+            listOf(app.soshuhen.api.SeriesChapter(4, 4.0, state = "offloaded")),
+        )
+        val row = chapterRows(detail).single()
+        kotlin.test.assertTrue(comicReadable(row, home = true))
+        assertNull(unreadableReason(row, home = true, comic = true))
+        kotlin.test.assertFalse(comicReadable(row, home = false))
+        assertEquals(REMOVED_FROM_SERVER, unreadableReason(row, home = false, comic = true))
     }
 
     @Test fun a_device_copy_the_server_no_longer_holds_is_the_only_copy() {

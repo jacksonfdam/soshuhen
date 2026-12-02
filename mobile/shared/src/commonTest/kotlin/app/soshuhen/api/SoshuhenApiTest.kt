@@ -234,6 +234,26 @@ class SoshuhenApiTest {
         assertEquals("/api/series/7/auto-download", requests.single().url.encodedPath)
         assertEquals(kotlinx.serialization.json.Json.parseToJsonElement("""{"enabled":true}"""), jsonBody(requests.single()))
     }
+
+    @Test
+    fun aManifestWaitsForTheSource() = runTest {
+        val requests = mutableListOf<HttpRequestData>()
+        answering("""{"page_count": 4}""", requests).manifest(12)
+        assertEquals(
+            SOURCE_WAIT_MILLIS,
+            requests.single().getCapabilityOrNull(io.ktor.client.plugins.HttpTimeoutCapability)?.requestTimeoutMillis,
+        )
+    }
+
+    // A refusal's JSON body is FastAPI's {"detail": ...}, not a manifest: the
+    // status is what reaches the caller.
+    @Test
+    fun aRefusedManifestThrowsItsStatus() = runTest {
+        val refused = assertFailsWith<ApiException> {
+            answering("""{"detail":"no pages listed for https://src/c/12"}""", mutableListOf(), HttpStatusCode.Gone).manifest(12)
+        }
+        assertEquals(410, refused.status)
+    }
 }
 
 class RedirectTest {

@@ -61,30 +61,44 @@ fun chapterRows(detail: SeriesDetail, onDevice: Set<Long> = emptySet()): List<Ch
     }
 
 /**
- * Whether the reader will open [row]: a copy on the device always, the
- * server's file only at home. Anything else the server would have to fetch
- * from its source.
+ * Whether [row] opens from a file: a copy on the device always, the server's
+ * file only at home. The prose reader has nothing else; [comicReadable] adds
+ * what the comic reader can stream.
  */
 fun readableFrom(row: ChapterRow, home: Boolean): Boolean =
     row.availability == Availability.OnDevice || (home && row.availability == Availability.OnServer)
+
+/**
+ * The comic reader also opens a chapter the server has not downloaded, at
+ * home: the server fetches its pages from the source as they are read, as the
+ * web reader has it do.
+ */
+fun comicReadable(row: ChapterRow, home: Boolean): Boolean =
+    readableFrom(row, home) || (home && row.availability == Availability.NotDownloaded)
 
 // Here rather than in the reader so the series screen can say the same thing
 // before the reader is ever opened.
 const val NOT_ON_DEVICE = "Not on this device. It will be copied the next time you are home."
 
 // Only a chapter the server holds as a file is ever copied, so the promise in
-// NOT_ON_DEVICE would be false for one it never downloaded.
+// NOT_ON_DEVICE would be false for one it never downloaded. Said for a novel,
+// which cannot stream, at home as well as away.
 const val NOT_DOWNLOADED = "Not downloaded on the server yet."
 
-// Offloaded, then deleted from the phone too: only the web can fetch it again.
-const val REMOVED_FROM_SERVER = "Removed from server — download again from the web"
+// A comic away from home: at home it would stream, so that is the way to it.
+const val NOT_DOWNLOADED_AWAY = "Not downloaded on the server yet. Read it at home, or tap Download."
+
+// Offloaded, then deleted from the phone too. Download on the series screen
+// asks the server for it again; said at home and away alike, so it names the
+// button rather than where to be.
+const val REMOVED_FROM_SERVER = "Removed from server. Tap Download to get it back."
 
 const val ONLY_COPY = "This is the only copy. It will have to be downloaded again from the source."
 
 /** Why the reader would refuse [row] from where the phone is, or null when it would open it. */
-fun unreadableReason(row: ChapterRow, home: Boolean): String? = when {
-    readableFrom(row, home) -> null
+fun unreadableReason(row: ChapterRow, home: Boolean, comic: Boolean = false): String? = when {
+    if (comic) comicReadable(row, home) else readableFrom(row, home) -> null
     row.offloaded -> REMOVED_FROM_SERVER
-    row.availability == Availability.NotDownloaded -> NOT_DOWNLOADED
+    row.availability == Availability.NotDownloaded -> if (comic) NOT_DOWNLOADED_AWAY else NOT_DOWNLOADED
     else -> NOT_ON_DEVICE
 }
