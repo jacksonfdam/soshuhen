@@ -98,7 +98,10 @@ class ReaderViewModelTest {
                     path == "/api/series/1" -> respond(detailJson, HttpStatusCode.OK, json)
                     path == "/api/reader/chapters/12" -> manifest12.let { (status, body) ->
                         if (body == "THROW") throw kotlinx.io.IOException("connection refused")
-                        if (status == HttpStatusCode.OK) respond(body, status, json) else respondError(status)
+                        when {
+                            status == HttpStatusCode.OK || body.isNotEmpty() -> respond(body, status, json)
+                            else -> respondError(status)
+                        }
                     }
                     path == "/api/reader/chapters/13" ->
                         respond("""{"page_count": 7, "position": 2}""", HttpStatusCode.OK, json)
@@ -244,6 +247,24 @@ class ReaderViewModelTest {
         )
         for ((status, message) in expected) {
             manifest12 = status to ""
+            val vm = reader(12)
+            advanceUntilIdle()
+            assertEquals(message, assertIs<ReaderState.Unavailable>(vm.state.value).message, status.toString())
+        }
+    }
+
+    // The bodies FastAPI really sends (routes_reader.service_errors): the reader
+    // must go by the status, not trip over a JSON body that is not a manifest.
+    @Test fun theServersRefusalsWithTheirRealBodies() = runTest(dispatcher) {
+        home.value = true
+        val expected = listOf(
+            Triple(HttpStatusCode.Gone, """{"detail":"no pages listed for https://src/c/12"}""", SOURCE_GONE),
+            Triple(HttpStatusCode.Conflict, """{"detail":"this series has no confirmed source yet"}""", NO_SOURCE),
+            Triple(HttpStatusCode.BadGateway, """{"detail":"could not list pages: ReadTimeout"}""", SOURCE_UNREACHABLE),
+            Triple(HttpStatusCode.NotFound, """{"detail":"chapter 12 not found"}""", SERVER_FAILED),
+        )
+        for ((status, body, message) in expected) {
+            manifest12 = status to body
             val vm = reader(12)
             advanceUntilIdle()
             assertEquals(message, assertIs<ReaderState.Unavailable>(vm.state.value).message, status.toString())
