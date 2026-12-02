@@ -1,7 +1,5 @@
 package app.soshuhen.reader
 
-import app.soshuhen.core.NOT_DOWNLOADED_AWAY
-
 import app.soshuhen.core.PageExtractor
 import app.soshuhen.api.Fixtures
 import app.soshuhen.api.ReaderPrefs
@@ -10,6 +8,7 @@ import app.soshuhen.api.soshuhenHttpClient
 import app.soshuhen.core.DeviceChapter
 import app.soshuhen.core.FakeChapterFolder
 import app.soshuhen.core.LocalStore
+import app.soshuhen.core.NOT_DOWNLOADED_AWAY
 import app.soshuhen.core.Outbox
 import app.soshuhen.core.testDatabase
 import app.soshuhen.db.SoshuhenDatabase

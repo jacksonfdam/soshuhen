@@ -2,6 +2,7 @@ package app.soshuhen.reader
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.soshuhen.api.ApiException
 import app.soshuhen.api.ReaderPrefs
 import app.soshuhen.api.Resume
 import app.soshuhen.api.SeriesDetail
@@ -16,12 +17,11 @@ import app.soshuhen.core.FolderUnavailable
 import app.soshuhen.core.LocalStore
 import app.soshuhen.core.NOT_DOWNLOADED_AWAY
 import app.soshuhen.core.NOT_ON_DEVICE
-import app.soshuhen.core.comicReadable
-import app.soshuhen.api.ApiException
 import app.soshuhen.core.NoRoomForPages
 import app.soshuhen.core.Outbox
 import app.soshuhen.core.PageExtractor
 import app.soshuhen.core.chapterRows
+import app.soshuhen.core.comicReadable
 import app.soshuhen.ui.keep
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
