@@ -81,9 +81,12 @@ fun comicReadable(row: ChapterRow, home: Boolean): Boolean =
 const val NOT_ON_DEVICE = "Not on this device. It will be copied the next time you are home."
 
 // Only a chapter the server holds as a file is ever copied, so the promise in
-// NOT_ON_DEVICE would be false for one it never downloaded. Said away from home,
-// where the comic reader cannot stream it, and for a novel anywhere.
-const val NOT_DOWNLOADED = "Not downloaded on the server yet. Read it at home, or tap Download."
+// NOT_ON_DEVICE would be false for one it never downloaded. Said for a novel,
+// which cannot stream, at home as well as away.
+const val NOT_DOWNLOADED = "Not downloaded on the server yet."
+
+// A comic away from home: at home it would stream, so that is the way to it.
+const val NOT_DOWNLOADED_AWAY = "Not downloaded on the server yet. Read it at home, or tap Download."
 
 // Offloaded, then deleted from the phone too: only the web can fetch it again.
 const val REMOVED_FROM_SERVER = "Removed from server — download again from the web"
@@ -94,6 +97,6 @@ const val ONLY_COPY = "This is the only copy. It will have to be downloaded agai
 fun unreadableReason(row: ChapterRow, home: Boolean, comic: Boolean = false): String? = when {
     if (comic) comicReadable(row, home) else readableFrom(row, home) -> null
     row.offloaded -> REMOVED_FROM_SERVER
-    row.availability == Availability.NotDownloaded -> NOT_DOWNLOADED
+    row.availability == Availability.NotDownloaded -> if (comic) NOT_DOWNLOADED_AWAY else NOT_DOWNLOADED
     else -> NOT_ON_DEVICE
 }

@@ -1,6 +1,6 @@
 package app.soshuhen.reader
 
-import app.soshuhen.core.NOT_DOWNLOADED
+import app.soshuhen.core.NOT_DOWNLOADED_AWAY
 
 import app.soshuhen.core.PageExtractor
 import app.soshuhen.api.Fixtures
@@ -97,6 +97,7 @@ class ReaderViewModelTest {
                 when {
                     path == "/api/series/1" -> respond(Fixtures.DETAIL, HttpStatusCode.OK, json)
                     path == "/api/reader/chapters/12" -> manifest12.let { (status, body) ->
+                        if (body == "THROW") throw kotlinx.io.IOException("connection refused")
                         if (status == HttpStatusCode.OK) respond(body, status, json) else respondError(status)
                     }
                     path == "/api/reader/chapters/13" ->
@@ -207,6 +208,15 @@ class ReaderViewModelTest {
         advanceUntilIdle()
         assertIs<PageSource.Device>(vm.ui().source)
         assertFalse(requests.any { it.second == "/api/reader/chapters/12" })
+    }
+
+    // No answer at all reads the same as the source not answering: try again in a moment.
+    @Test fun noAnswerIsUnreachable() = runTest(dispatcher) {
+        home.value = true
+        manifest12 = HttpStatusCode.OK to "THROW"
+        val vm = reader(12)
+        advanceUntilIdle()
+        assertEquals(SOURCE_UNREACHABLE, assertIs<ReaderState.Unavailable>(vm.state.value).message)
     }
 
     @Test fun theServersRefusalsArePlainWords() = runTest(dispatcher) {
@@ -433,7 +443,7 @@ class ReaderViewModelTest {
         advanceUntilIdle()
         // Not "copied the next time you are home": only a chapter the server
         // holds as a file is ever copied.
-        assertEquals(NOT_DOWNLOADED, assertIs<ReaderState.Unavailable>(vm.state.value).message)
+        assertEquals(NOT_DOWNLOADED_AWAY, assertIs<ReaderState.Unavailable>(vm.state.value).message)
         // Away from home there is no server to ask.
         assertFalse(requests.any { it.second == "/api/reader/chapters/12" })
     }

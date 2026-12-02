@@ -14,7 +14,7 @@ import app.soshuhen.core.ChapterRow
 import app.soshuhen.core.DeviceChapter
 import app.soshuhen.core.FolderUnavailable
 import app.soshuhen.core.LocalStore
-import app.soshuhen.core.NOT_DOWNLOADED
+import app.soshuhen.core.NOT_DOWNLOADED_AWAY
 import app.soshuhen.core.NOT_ON_DEVICE
 import app.soshuhen.core.comicReadable
 import app.soshuhen.api.ApiException
@@ -70,10 +70,11 @@ const val SOURCE_GONE = "The source no longer has this chapter."
 const val NO_SOURCE = "This series has no confirmed source yet. Confirm one in the web interface."
 const val SOURCE_UNREACHABLE = "The source could not be reached. Try again in a moment."
 
-private fun refusal(e: Exception): String = when ((e as? ApiException)?.status) {
-    410 -> SOURCE_GONE
-    409 -> NO_SOURCE
-    502 -> SOURCE_UNREACHABLE
+private fun refusal(e: Exception): String = when {
+    e !is ApiException -> SOURCE_UNREACHABLE
+    e.status == 410 -> SOURCE_GONE
+    e.status == 409 -> NO_SOURCE
+    e.status == 502 -> SOURCE_UNREACHABLE
     else -> SERVER_FAILED
 }
 const val OPEN_FAILED = "This chapter could not be opened."
@@ -212,7 +213,7 @@ class ReaderViewModel(
                 }
                 PageSource.Server(client, chapterId, manifest.pageCount) to manifest.position
             }
-            row.availability == Availability.NotDownloaded -> return ReaderState.Unavailable(NOT_DOWNLOADED)
+            row.availability == Availability.NotDownloaded -> return ReaderState.Unavailable(NOT_DOWNLOADED_AWAY)
             else -> return ReaderState.Unavailable(NOT_ON_DEVICE)
         }
         val (source, saved) = opened

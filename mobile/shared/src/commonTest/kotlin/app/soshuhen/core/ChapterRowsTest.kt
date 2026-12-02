@@ -23,11 +23,15 @@ class ChapterRowsTest {
     }
 
     @Test fun aNotDownloadedComicAwaySaysHowToGetIt() =
-        assertEquals(NOT_DOWNLOADED, unreadableReason(row(Availability.NotDownloaded), home = false, comic = true))
+        assertEquals(
+            "Not downloaded on the server yet. Read it at home, or tap Download.",
+            unreadableReason(row(Availability.NotDownloaded), home = false, comic = true),
+        )
 
-    // The prose reader has no streaming path: a novel's web chapter keeps the old rule.
+    // The prose reader has no streaming path: a novel's web chapter keeps the old
+    // rule, and at home "read it at home" would be nonsense.
     @Test fun novelChaptersKeepTheOldRule() =
-        assertEquals(NOT_DOWNLOADED, unreadableReason(row(Availability.NotDownloaded), home = true))
+        assertEquals("Not downloaded on the server yet.", unreadableReason(row(Availability.NotDownloaded), home = true))
 
     @Test fun notDownloadedSaysSoEverywhere() {
         assertEquals(NOT_DOWNLOADED, unreadableReason(row(Availability.NotDownloaded), home = true))
