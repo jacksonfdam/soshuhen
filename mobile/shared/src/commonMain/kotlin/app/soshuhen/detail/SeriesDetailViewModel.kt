@@ -418,6 +418,9 @@ class SeriesDetailViewModel(
                 it.copy(requested = it.requested.copy(
                     chapters = it.requested.chapters + chapters,
                     volumes = it.requested.volumes + volumes,
+                    // Asked again: what this job does is its answer now.
+                    failedChapters = it.requested.failedChapters - chapters,
+                    failedVolumes = it.requested.failedVolumes - volumes,
                     lastEvent = null,
                     message = null,
                 ))
@@ -480,7 +483,11 @@ class SeriesDetailViewModel(
         // signal of its own, so its last look still happens.
         val last = gaveUp
         val detail = reloadNow(client)
-        if (detail != null) copyIfMissing(detail)
+        if (detail != null) {
+            val (chapters, volumes) = rowsOf(detail)
+            _downloads.update { it.copy(requested = remember(it.requested, chapters, volumes)) }
+            copyIfMissing(detail)
+        }
         // So a row is not left saying Downloading for a stream that is gone.
         if (last) return false
         if (detail == null) return true
@@ -504,13 +511,19 @@ class SeriesDetailViewModel(
         }
     }
 
-    private suspend fun copyIfMissing(detail: SeriesDetail) {
-        val run = copy ?: return
-        if (_downloads.value.copying != null) return
+    /** The rows as the screen lays them out, with what this device holds. */
+    private suspend fun rowsOf(detail: SeriesDetail): Pair<List<ChapterRow>, List<VolumeRow>> {
         val chapterIds = local.deviceChapters(seriesId).first().map { it.chapterId }.toSet()
         val volumeIds = local.deviceVolumes(seriesId).first().map { it.volumeId }.toSet()
         val volumes = if (detail.series.kind == "prose") proseRows(detail, chapterIds, volumeIds, null).light else emptyList()
-        if (!missingOnDevice(chapterRows(detail, chapterIds), volumes)) return
+        return chapterRows(detail, chapterIds) to volumes
+    }
+
+    private suspend fun copyIfMissing(detail: SeriesDetail) {
+        val run = copy ?: return
+        if (_downloads.value.copying != null) return
+        val (chapters, volumes) = rowsOf(detail)
+        if (!missingOnDevice(chapters, volumes)) return
         _downloads.update { it.copy(copying = SyncProgress.Starting) }
         try {
             run(seriesId) { step -> _downloads.update { it.copy(copying = step) } }

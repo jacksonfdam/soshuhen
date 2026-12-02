@@ -776,13 +776,13 @@ private data class RowDownload(val note: DownloadNote?, val onDownload: (() -> U
 private const val NOT_HOME_DOWNLOAD = "Not on the home network: downloading needs the server"
 
 private fun chapterDownload(row: ChapterRow, downloads: DownloadUi, home: Boolean, model: SeriesDetailViewModel) = RowDownload(
-    note = noteFor(row.state, row.id in downloads.requested.chapters, downloads.requested),
+    note = chapterNote(row, downloads.requested),
     onDownload = if (canRequest(row)) ({ model.requestChapter(row) }) else null,
     enabled = home && !downloads.busy,
 )
 
 private fun volumeDownload(row: VolumeRow, downloads: DownloadUi, home: Boolean, model: SeriesDetailViewModel) = RowDownload(
-    note = noteFor(row.state, row.id != null && row.id in downloads.requested.volumes, downloads.requested),
+    note = volumeNote(row, downloads.requested),
     onDownload = if (canRequest(row)) ({ model.requestVolume(row) }) else null,
     enabled = home && !downloads.busy,
 )

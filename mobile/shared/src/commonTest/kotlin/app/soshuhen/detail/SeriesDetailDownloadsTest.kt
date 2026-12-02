@@ -357,4 +357,29 @@ class SeriesDetailDownloadsTest {
         assertEquals(DownloadNote.CouldNotDownload, noteFor(row(vm, 12).state, true, vm.downloads.value.requested))
         assertFalse(vm.isListening)
     }
+
+    // A second request must not wipe the first row's "Couldn't download".
+    @Test fun couldNotDownloadSurvivesTheNextRequest() = runTest(dispatcher) {
+        var connections = 0
+        val server = Server(
+            listOf(
+                detail2("known", "known"),
+                detail2("known", "queued"),
+                detail2("known", "downloading"),
+                detail2("known", "known"),
+                detail2("queued", "known"),
+            ),
+            events = { if (connections++ == 0) "OPEN:$FAILED_12" else null },
+        )
+        val vm = vm(server)
+        advanceUntilIdle()
+        vm.requestChapter(row(vm, 12))
+        advanceUntilIdle()
+        assertEquals(DownloadNote.CouldNotDownload, chapterNote(row(vm, 12), vm.downloads.value.requested))
+        vm.requestChapter(row(vm, 11))
+        advanceUntilIdle()
+        assertEquals(DownloadNote.Queued, chapterNote(row(vm, 11), vm.downloads.value.requested))
+        assertEquals(DownloadNote.CouldNotDownload, chapterNote(row(vm, 12), vm.downloads.value.requested))
+        vm.viewModelScope.cancel()
+    }
 }
