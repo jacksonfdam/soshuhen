@@ -282,4 +282,14 @@ class RedirectTest {
         assertEquals("/api/series/7/auto-download", requests.single().url.encodedPath)
         assertEquals(kotlinx.serialization.json.Json.parseToJsonElement("""{"enabled":true}"""), jsonBody(requests.single()))
     }
+
+    @Test
+    fun aManifestWaitsForTheSource() = runTest {
+        val requests = mutableListOf<HttpRequestData>()
+        answering("""{"page_count": 4}""", requests).manifest(12)
+        assertEquals(
+            SOURCE_WAIT_MILLIS,
+            requests.single().getCapabilityOrNull(io.ktor.client.plugins.HttpTimeoutCapability)?.requestTimeoutMillis,
+        )
+    }
 }

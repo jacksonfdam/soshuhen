@@ -195,8 +195,14 @@ class SoshuhenApi(val baseUrl: String, private val base: HttpClient, val profile
         )
     }
 
+    // For a chapter the server has not downloaded, the manifest is the server
+    // listing its pages from the source.
     suspend fun manifest(chapterId: Long): Manifest =
-        checked(client.get("$baseUrl/api/reader/chapters/$chapterId")).body()
+        checked(
+            client.get("$baseUrl/api/reader/chapters/$chapterId") {
+                timeout { requestTimeoutMillis = SOURCE_WAIT_MILLIS }
+            },
+        ).body()
 
     fun pageUrl(chapterId: Long, index: Int): String = "$baseUrl/api/reader/chapters/$chapterId/pages/$index"
 

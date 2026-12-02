@@ -16,6 +16,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.soshuhen.api.waitingForTheSource
 import app.soshuhen.core.AppGraph
 import app.soshuhen.core.Platform
 import app.soshuhen.ui.LocalServerUrl
@@ -48,7 +49,8 @@ fun App(
     setSingletonImageLoaderFactory { context ->
         ImageLoader.Builder(context)
             .components {
-                add(KtorNetworkFetcherFactory(httpClient = { graph.client }, cacheStrategy = { KeepCovers }))
+                // Reader pages stream from the source through the server, so they get its longer wait.
+                add(KtorNetworkFetcherFactory(httpClient = { graph.client.waitingForTheSource() }, cacheStrategy = { KeepCovers }))
             }
             // Explicit so covers survive offline and the size is ours to state.
             .diskCache {
