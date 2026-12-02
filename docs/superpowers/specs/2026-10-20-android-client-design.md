@@ -33,6 +33,8 @@ It is a reader and a mirror of the server's library. It is not a downloader.
 - **The app never fetches anything from a source site or a list provider.** Downloading stays the
   server's job (`download_batch`, `download_chapter`). The app only copies archives the server has
   already written to `/manga`. It does not stream chapters the server has not downloaded.
+  *(Superseded on 2026-12-02: `2026-12-02-android-stream-reading-design.md` lets the comic reader
+  read such a chapter at home through the server, which fetches its pages from the source.)*
 - No prose (EPUB) support for now. Prose series do not appear as importable, and the reader handles
   CBZ only. *(Superseded on 2026-10-24: `2026-10-24-android-prose-reader-design.md` adds novels.)*
 - No server administration: no mapping review, no download requests, no settings beyond the app's
