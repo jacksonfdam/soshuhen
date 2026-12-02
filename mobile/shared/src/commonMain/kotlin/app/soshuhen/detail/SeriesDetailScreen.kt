@@ -55,6 +55,7 @@ import app.soshuhen.core.deviceLabel
 import app.soshuhen.core.BookKind
 import app.soshuhen.core.ChapterRow
 import app.soshuhen.core.NOT_DOWNLOADED
+import app.soshuhen.core.progressText
 import app.soshuhen.core.NOT_ON_DEVICE
 import app.soshuhen.core.readableFrom
 import app.soshuhen.core.unreadableReason
@@ -103,6 +104,7 @@ fun SeriesDetailScreen(
     val edition by model.edition.collectAsStateWithLifecycle()
     val prompt by model.unmarkPrompt.collectAsStateWithLifecycle()
     val notice by model.notice.collectAsStateWithLifecycle()
+    val downloads by model.downloads.collectAsStateWithLifecycle()
     prompt?.let { (count, onlyCopies) ->
         // Keep them is the filled button and the one the system dismisses to:
         // the app deletes only what it was plainly told to.
@@ -184,7 +186,7 @@ fun SeriesDetailScreen(
                     }
                     val prose = ui.prose
                     if (prose != null) {
-                        proseList(prose, edition, ui.series.title, home, model, onReadBook)
+                        proseList(prose, edition, ui.series.title, home, model, downloads, onReadBook)
                     } else {
                     item { ChapterTabs(ui.rows.size, Modifier.padding(top = Tokens.space.xl, bottom = Tokens.space.lg)) }
                     if (ui.rows.isEmpty()) {
@@ -209,6 +211,7 @@ fun SeriesDetailScreen(
                                 readable = readableFrom(row, home),
                                 onRead = { onRead(row.id, 0, ui.series.title) },
                                 onDelete = { model.deleteChapter(row.id) },
+                                download = chapterDownload(row, downloads, home, model),
                             )
                         }
                     }
@@ -229,7 +232,7 @@ fun SeriesDetailScreen(
                         }
                     }
                     }
-                    item { DeviceCard(ui, model, Modifier.padding(top = Tokens.space.xl)) }
+                    item { DeviceCard(ui, model, home, downloads, Modifier.padding(top = Tokens.space.xl)) }
                 }
             }
         }
@@ -511,6 +514,7 @@ private fun ChapterLine(
     readable: Boolean,
     onRead: () -> Unit,
     onDelete: () -> Unit,
+    download: RowDownload = RowDownload.None,
 ) {
     Column(
         Modifier.fillMaxWidth()
@@ -555,10 +559,13 @@ private fun ChapterLine(
             val onDevice = deviceLabel(row)
             if (onDevice != null) {
                 StatePill(onDevice, Tone.Secondary)
+            } else if (download.note != null) {
+                NotePill(download.note)
             } else {
                 val state = row.state ?: if (row.availability == Availability.OnServer) "downloaded" else "known"
                 StatePill(STATE_LABEL[state] ?: state, STATE_TONE[state] ?: Tone.Primary)
             }
+            DownloadAction(download)
             if (row.availability == Availability.OnDevice) {
                 WebButton("Delete", onDelete, variant = ButtonVariant.Danger, small = true)
             }
@@ -573,10 +580,24 @@ private fun ChapterLine(
 
 /** The device's own card, where the web's aside keeps DownloadControls. */
 @Composable
-private fun DeviceCard(ui: DetailUi, model: SeriesDetailViewModel, modifier: Modifier = Modifier) {
+private fun DeviceCard(
+    ui: DetailUi,
+    model: SeriesDetailViewModel,
+    home: Boolean,
+    downloads: DownloadUi,
+    modifier: Modifier = Modifier,
+) {
     WebCard(modifier.fillMaxWidth(), spacing = Tokens.space.sm) {
         Text("On this device", style = MaterialTheme.typography.titleMedium, color = Tokens.onSurface)
         WebToggle("Keep on this device", ui.marked, model::setMarked)
+        val canAsk = home && !downloads.busy
+        WebToggle("Auto-download new chapters", ui.series.autoDownload, model::setAutoDownload, enabled = canAsk)
+        val missing = ui.rows.any(::canRequest) || ui.prose?.light.orEmpty().any(::canRequest)
+        if (missing) {
+            WebButton("Download new chapters", model::requestMissing, small = true, icon = WebIcon.Download, enabled = canAsk)
+        }
+        if (!home) MonoLabel(NOT_HOME_DOWNLOAD, Tokens.onSurfaceVariant)
+        downloads.copying?.let { MonoLabel(progressText(it), Tokens.onSurfaceVariant) }
         Column(verticalArrangement = Arrangement.spacedBy(Tokens.space.xs)) {
             Divider(color = Tokens.surfaceContainerHighest.copy(alpha = Tokens.ruleAlpha))
             // A novel's files are volumes and chapters alike: "books" covers both.
@@ -612,6 +633,7 @@ private fun LazyListScope.proseList(
     seriesTitle: String,
     home: Boolean,
     model: SeriesDetailViewModel,
+    downloads: DownloadUi,
     onReadBook: (kind: BookKind, id: Long, seriesTitle: String) -> Unit,
 ) {
     val tabs = prose.editions.map { e ->
@@ -638,6 +660,7 @@ private fun LazyListScope.proseList(
                     readable = readableFrom(row, home),
                     onRead = { onReadBook(BookKind.Chapter, row.id, seriesTitle) },
                     onDelete = { model.deleteChapter(row.id) },
+                    download = chapterDownload(row, downloads, home, model),
                 )
             }
         }
@@ -663,6 +686,7 @@ private fun LazyListScope.proseList(
                 readable = volumeReadableFrom(row, home),
                 onRead = { row.id?.let { onReadBook(BookKind.Volume, it, seriesTitle) } ?: model.cannotOpen(row) },
                 onDelete = { row.id?.let(model::deleteVolume) },
+                download = volumeDownload(row, downloads, home, model),
             )
         }
     }
@@ -676,6 +700,7 @@ private fun VolumeLine(
     readable: Boolean,
     onRead: () -> Unit,
     onDelete: () -> Unit,
+    download: RowDownload,
 ) {
     Column(
         Modifier.fillMaxWidth()
@@ -715,15 +740,17 @@ private fun VolumeLine(
                     )
                 }
             }
-            when (row.availability) {
-                Availability.OnDevice -> StatePill(if (row.onlyCopy) "On device only" else "On device", Tone.Secondary)
-                Availability.OnServer -> StatePill(STATE_LABEL.getValue("downloaded"), STATE_TONE.getValue("downloaded"))
-                Availability.NotDownloaded -> if (row.offloaded) {
-                    StatePill(STATE_LABEL.getValue("offloaded"), STATE_TONE.getValue("offloaded"))
-                } else {
-                    StatePill(STATE_LABEL.getValue("known"), STATE_TONE.getValue("known"))
-                }
+            val note = download.note.takeIf { row.availability != Availability.OnDevice }
+            when {
+                note != null -> NotePill(note)
+                row.availability == Availability.OnDevice ->
+                    StatePill(if (row.onlyCopy) "On device only" else "On device", Tone.Secondary)
+                row.availability == Availability.OnServer ->
+                    StatePill(STATE_LABEL.getValue("downloaded"), STATE_TONE.getValue("downloaded"))
+                row.offloaded -> StatePill(STATE_LABEL.getValue("offloaded"), STATE_TONE.getValue("offloaded"))
+                else -> StatePill(STATE_LABEL.getValue("known"), STATE_TONE.getValue("known"))
             }
+            DownloadAction(download)
             if (row.availability == Availability.OnDevice) {
                 WebButton("Delete", onDelete, variant = ButtonVariant.Danger, small = true)
             }
@@ -734,4 +761,44 @@ private fun VolumeLine(
         }
         if (!last) Divider(color = Tokens.surfaceContainerHighest.copy(alpha = Tokens.rowRuleAlpha))
     }
+}
+
+/** What a row offers towards the server: its download state, and the Download action when it has one. */
+private data class RowDownload(val note: DownloadNote?, val onDownload: (() -> Unit)?, val enabled: Boolean) {
+    companion object {
+        val None = RowDownload(null, null, false)
+    }
+}
+
+// Away from home the server is not there to ask, which is why the buttons are dimmed.
+private const val NOT_HOME_DOWNLOAD = "Not on the home network: downloading needs the server"
+
+private fun chapterDownload(row: ChapterRow, downloads: DownloadUi, home: Boolean, model: SeriesDetailViewModel) = RowDownload(
+    note = noteFor(row.state, row.id in downloads.requested.chapters, downloads.requested),
+    onDownload = if (canRequest(row)) ({ model.requestChapter(row) }) else null,
+    enabled = home && !downloads.busy,
+)
+
+private fun volumeDownload(row: VolumeRow, downloads: DownloadUi, home: Boolean, model: SeriesDetailViewModel) = RowDownload(
+    note = noteFor(row.state, row.id != null && row.id in downloads.requested.volumes, downloads.requested),
+    onDownload = if (canRequest(row)) ({ model.requestVolume(row) }) else null,
+    enabled = home && !downloads.busy,
+)
+
+private val NOTE_TEXT = mapOf(
+    DownloadNote.Queued to ("Queued" to Tone.Tertiary),
+    DownloadNote.Downloading to ("Downloading" to Tone.Tertiary),
+    DownloadNote.WillRetry to ("Will retry" to Tone.Tertiary),
+    DownloadNote.CouldNotDownload to ("Couldn't download" to Tone.Error),
+)
+
+@Composable
+private fun NotePill(note: DownloadNote) {
+    val (text, tone) = NOTE_TEXT.getValue(note)
+    StatePill(text, tone)
+}
+
+@Composable
+private fun DownloadAction(download: RowDownload) {
+    download.onDownload?.let { WebButton("Download", it, small = true, icon = WebIcon.Download, enabled = download.enabled) }
 }
