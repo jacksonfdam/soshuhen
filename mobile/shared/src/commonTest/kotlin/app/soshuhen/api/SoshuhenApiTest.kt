@@ -244,6 +244,16 @@ class SoshuhenApiTest {
             requests.single().getCapabilityOrNull(io.ktor.client.plugins.HttpTimeoutCapability)?.requestTimeoutMillis,
         )
     }
+
+    // A refusal's JSON body is FastAPI's {"detail": ...}, not a manifest: the
+    // status is what reaches the caller.
+    @Test
+    fun aRefusedManifestThrowsItsStatus() = runTest {
+        val refused = assertFailsWith<ApiException> {
+            answering("""{"detail":"no pages listed for https://src/c/12"}""", mutableListOf(), HttpStatusCode.Gone).manifest(12)
+        }
+        assertEquals(410, refused.status)
+    }
 }
 
 class RedirectTest {
