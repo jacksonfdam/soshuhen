@@ -55,6 +55,7 @@ import app.soshuhen.core.deviceLabel
 import app.soshuhen.core.BookKind
 import app.soshuhen.core.ChapterRow
 import app.soshuhen.core.NOT_DOWNLOADED
+import app.soshuhen.core.comicReadable
 import app.soshuhen.core.progressText
 import app.soshuhen.core.NOT_ON_DEVICE
 import app.soshuhen.core.readableFrom
@@ -208,7 +209,7 @@ fun SeriesDetailScreen(
                                 last = index == rows.lastIndex,
                                 isNext = row.id == next,
                                 isLastRead = row.id == lastRead,
-                                readable = readableFrom(row, home),
+                                readable = comicReadable(row, home),
                                 onRead = { onRead(row.id, 0, ui.series.title) },
                                 onDelete = { model.deleteChapter(row.id) },
                                 download = chapterDownload(row, downloads, home, model),
@@ -385,7 +386,8 @@ private fun ProgressCard(
                     // Still the resume chapter, as on the web: that is where the
                     // user is. Dimmed like the rows when the reader would refuse it,
                     // and still tappable, with the reason said here first.
-                    val reason = unreadableReason(next, home)
+                    // A novel's web chapter opens in the prose reader, which cannot stream.
+                    val reason = unreadableReason(next, home, comic = ui.prose == null)
                     WebButton(
                         "Continue chapter ${chapterNumber(next.number)}",
                         {
