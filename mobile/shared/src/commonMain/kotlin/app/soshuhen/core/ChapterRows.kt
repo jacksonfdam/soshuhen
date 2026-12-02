@@ -88,8 +88,10 @@ const val NOT_DOWNLOADED = "Not downloaded on the server yet."
 // A comic away from home: at home it would stream, so that is the way to it.
 const val NOT_DOWNLOADED_AWAY = "Not downloaded on the server yet. Read it at home, or tap Download."
 
-// Offloaded, then deleted from the phone too: only the web can fetch it again.
-const val REMOVED_FROM_SERVER = "Removed from server — download again from the web"
+// Offloaded, then deleted from the phone too. Download on the series screen
+// asks the server for it again; said at home and away alike, so it names the
+// button rather than where to be.
+const val REMOVED_FROM_SERVER = "Removed from server. Tap Download to get it back."
 
 const val ONLY_COPY = "This is the only copy. It will have to be downloaded again from the source."
 

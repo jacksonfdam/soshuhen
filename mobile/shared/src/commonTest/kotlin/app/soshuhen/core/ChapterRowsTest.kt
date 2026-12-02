@@ -57,7 +57,8 @@ class ChapterRowsTest {
         val row = chapterRows(detail).single()
         kotlin.test.assertEquals(Availability.NotDownloaded, row.availability)
         kotlin.test.assertEquals(REMOVED_FROM_SERVER, unreadableReason(row, home = true))
-        kotlin.test.assertEquals("Removed from server — download again from the web", REMOVED_FROM_SERVER)
+        // The app's own Download brings it back now; the web is no longer the only way.
+        kotlin.test.assertEquals("Removed from server. Tap Download to get it back.", REMOVED_FROM_SERVER)
     }
 
     @Test fun a_device_copy_the_server_no_longer_holds_is_the_only_copy() {
