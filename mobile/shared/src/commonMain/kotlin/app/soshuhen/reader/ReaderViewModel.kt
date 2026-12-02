@@ -16,11 +16,12 @@ import app.soshuhen.core.FolderUnavailable
 import app.soshuhen.core.LocalStore
 import app.soshuhen.core.NOT_DOWNLOADED
 import app.soshuhen.core.NOT_ON_DEVICE
+import app.soshuhen.core.comicReadable
+import app.soshuhen.api.ApiException
 import app.soshuhen.core.NoRoomForPages
 import app.soshuhen.core.Outbox
 import app.soshuhen.core.PageExtractor
 import app.soshuhen.core.chapterRows
-import app.soshuhen.core.readableFrom
 import app.soshuhen.ui.keep
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -62,6 +63,19 @@ const val NO_ROOM = "Not enough space to open this chapter. Free some space and 
 // from each other.
 const val READER_FOLDER_GONE = "The chapters folder is not available. Pick it again in Settings."
 const val SERVER_FAILED = "The server could not open this chapter."
+
+// The manifest's refusals for a chapter the server streams from its source
+// (routes_reader.service_errors), in the words a reader needs.
+const val SOURCE_GONE = "The source no longer has this chapter."
+const val NO_SOURCE = "This series has no confirmed source yet. Confirm one in the web interface."
+const val SOURCE_UNREACHABLE = "The source could not be reached. Try again in a moment."
+
+private fun refusal(e: Exception): String = when ((e as? ApiException)?.status) {
+    410 -> SOURCE_GONE
+    409 -> NO_SOURCE
+    502 -> SOURCE_UNREACHABLE
+    else -> SERVER_FAILED
+}
 const val OPEN_FAILED = "This chapter could not be opened."
 
 // The server's own defaults, for a series opened away from home before its
@@ -185,15 +199,16 @@ class ReaderViewModel(
                     is DeviceOpen.Lost -> return ReaderState.Unavailable(found.message)
                 }
             }
-            // Only a chapter the server holds as a file: a manifest for any
-            // other would have the server fetch it from its source.
-            client != null && row.availability == Availability.OnServer -> {
+            // The server's file, or, for a chapter it has not downloaded, its
+            // pages fetched from the source as they are read: the manifest of
+            // such a chapter is what has the server list them.
+            client != null && row.availability != Availability.OnDevice -> {
                 val manifest = try {
                     client.manifest(chapterId)
                 } catch (e: CancellationException) {
                     throw e
-                } catch (_: Exception) {
-                    return ReaderState.Unavailable(SERVER_FAILED)
+                } catch (e: Exception) {
+                    return ReaderState.Unavailable(refusal(e))
                 }
                 PageSource.Server(client, chapterId, manifest.pageCount) to manifest.position
             }
@@ -205,7 +220,7 @@ class ReaderViewModel(
             is PageSource.Device -> source.pages.size
             is PageSource.Server -> source.pageCount
         }
-        val readable = rows.filter { readableFrom(it, client != null) }
+        val readable = rows.filter { comicReadable(it, client != null) }
         return ReaderState.Ready(
             ReaderUi(
                 seriesId = seriesId,
