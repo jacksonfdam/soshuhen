@@ -61,6 +61,20 @@ class ChapterRowsTest {
         kotlin.test.assertEquals("Removed from server. Tap Download to get it back.", REMOVED_FROM_SERVER)
     }
 
+    // A comic the server offloaded streams at home like any chapter it lacks;
+    // away from home the reason is still that it was removed, not that it was never downloaded.
+    @Test fun anOffloadedComicReadsAtHomeAndSaysRemovedAway() {
+        val detail = app.soshuhen.api.SeriesDetail(
+            app.soshuhen.api.Series(id = 1, title = "S", slug = "s"),
+            listOf(app.soshuhen.api.SeriesChapter(4, 4.0, state = "offloaded")),
+        )
+        val row = chapterRows(detail).single()
+        kotlin.test.assertTrue(comicReadable(row, home = true))
+        assertNull(unreadableReason(row, home = true, comic = true))
+        kotlin.test.assertFalse(comicReadable(row, home = false))
+        assertEquals(REMOVED_FROM_SERVER, unreadableReason(row, home = false, comic = true))
+    }
+
     @Test fun a_device_copy_the_server_no_longer_holds_is_the_only_copy() {
         // A failed or cancelled download again leaves the row known or failed,
         // and the device copy is still the only one.

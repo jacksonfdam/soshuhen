@@ -57,6 +57,7 @@ class ReaderViewModelTest {
 
     private val home = MutableStateFlow(false)
     private val api = MutableStateFlow<SoshuhenApi?>(null)
+    private var detailJson = Fixtures.DETAIL
     // How the server answers chapter 12's manifest: a status, and the body when it is 200.
     private var manifest12: Pair<HttpStatusCode, String> = HttpStatusCode.OK to """{"page_count": 4, "position": null}"""
 
@@ -94,7 +95,7 @@ class ReaderViewModelTest {
                 requests += request.method to path
                 val json = headersOf(HttpHeaders.ContentType, "application/json")
                 when {
-                    path == "/api/series/1" -> respond(Fixtures.DETAIL, HttpStatusCode.OK, json)
+                    path == "/api/series/1" -> respond(detailJson, HttpStatusCode.OK, json)
                     path == "/api/reader/chapters/12" -> manifest12.let { (status, body) ->
                         if (body == "THROW") throw kotlinx.io.IOException("connection refused")
                         if (status == HttpStatusCode.OK) respond(body, status, json) else respondError(status)
@@ -197,6 +198,21 @@ class ReaderViewModelTest {
         val ui = vm.ui()
         assertEquals(PageSource.Server(api.value!!, 12, 4), ui.source)
         assertEquals(0, ui.page)
+        assertTrue(requests.any { it.second == "/api/reader/chapters/12" })
+    }
+
+    // The server deleted its copy for a device, and this device no longer has it
+    // either: at home it streams like any chapter the server lacks.
+    @Test fun atHomeAnOffloadedChapterStreamsThroughTheServer() = runTest(dispatcher) {
+        home.value = true
+        detailJson = Fixtures.DETAIL.replace(
+            """{"id": 12, "number": 2.0, "title": null, "state": "known", "file_path": null}""",
+            """{"id": 12, "number": 2.0, "title": null, "state": "offloaded", "file_path": null}""",
+        )
+        check(detailJson != Fixtures.DETAIL) { "fixture did not change" }
+        val vm = reader(12)
+        advanceUntilIdle()
+        assertEquals(PageSource.Server(api.value!!, 12, 4), vm.ui().source)
         assertTrue(requests.any { it.second == "/api/reader/chapters/12" })
     }
 
