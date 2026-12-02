@@ -36,7 +36,9 @@ It is a reader and a mirror of the server's library. It is not a downloader.
 - No prose (EPUB) support for now. Prose series do not appear as importable, and the reader handles
   CBZ only. *(Superseded on 2026-10-24: `2026-10-24-android-prose-reader-design.md` adds novels.)*
 - No server administration: no mapping review, no download requests, no settings beyond the app's
-  own. The web interface keeps those.
+  own. The web interface keeps those. *(Download requests superseded on 2026-12-02:
+  `2026-12-02-android-download-requests-design.md` lets the app ask the server to download, and to
+  turn auto-download on or off. The server still does all the fetching.)*
 - No access from outside the home network (no tunnel, no relay, no cloud).
 - No iOS build now. The code is structured so one can be added later (see Stack).
 - No automatic deletion of anything on the device.

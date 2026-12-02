@@ -3,7 +3,9 @@
 A reader for the library a Soshuhen server already holds. It finds the server on
 the home network, shows the library the way the web interface does, and copies
 the series you mark to a folder on the device so they can be read offline. It never
-fetches anything from a source site: downloading stays the server's job.
+fetches anything from a source site: it can ask the server to download a chapter, or
+everything missing, and copies the result once the server has it, but the fetching is
+always the server's.
 
 Design: `docs/superpowers/specs/2026-10-20-android-client-design.md`.
 
