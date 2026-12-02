@@ -17,6 +17,18 @@ class ChapterRowsTest {
     @Test fun onServerAwaySaysItWillBeCopied() =
         assertEquals(NOT_ON_DEVICE, unreadableReason(row(Availability.OnServer), home = false))
 
+    @Test fun aNotDownloadedComicReadsAtHome() {
+        kotlin.test.assertTrue(comicReadable(row(Availability.NotDownloaded), home = true))
+        assertNull(unreadableReason(row(Availability.NotDownloaded), home = true, comic = true))
+    }
+
+    @Test fun aNotDownloadedComicAwaySaysHowToGetIt() =
+        assertEquals(NOT_DOWNLOADED, unreadableReason(row(Availability.NotDownloaded), home = false, comic = true))
+
+    // The prose reader has no streaming path: a novel's web chapter keeps the old rule.
+    @Test fun novelChaptersKeepTheOldRule() =
+        assertEquals(NOT_DOWNLOADED, unreadableReason(row(Availability.NotDownloaded), home = true))
+
     @Test fun notDownloadedSaysSoEverywhere() {
         assertEquals(NOT_DOWNLOADED, unreadableReason(row(Availability.NotDownloaded), home = true))
         assertEquals(NOT_DOWNLOADED, unreadableReason(row(Availability.NotDownloaded), home = false))
