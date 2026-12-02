@@ -20,6 +20,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.utils.io.ByteChannel
+import io.ktor.utils.io.writeStringUtf8
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -48,6 +49,26 @@ private fun detail(state12: String, file12: String? = null) = """{
     {"id": 12, "number": 2.0, "state": "$state12", "file_path": ${file12?.let { "\"$it\"" } ?: "null"}}
   ]
 }"""
+
+private fun detail2(state11: String, state12: String) = """{
+  "series": {"id": 1, "title": "Frieren", "slug": "frieren", "kind": "comic", "status": "reading", "progress": 0},
+  "metadata": {}, "volumes": [], "entries": [],
+  "chapters": [
+    {"id": 11, "number": 1.0, "state": "$state11", "file_path": ${if (state11 == "downloaded") "\"/manga/f/c1.cbz\"" else "null"}},
+    {"id": 12, "number": 2.0, "state": "$state12", "file_path": ${if (state12 == "downloaded") "\"/manga/f/c2.cbz\"" else "null"}}
+  ]
+}"""
+
+private fun novel(vararg volumes: Pair<Long, String>) = """{
+  "series": {"id": 1, "title": "Tsuki", "slug": "tsuki", "kind": "prose", "status": "reading", "progress": 0},
+  "metadata": {}, "entries": [],
+  "chapters": [{"id": 12, "number": 2.0, "state": "known", "file_path": null}],
+  "volumes": [${volumes.joinToString(",") { (id, state) -> """{"id": $id, "number": ${id - 40}.0, "edition": "light", "state": "$state", "readable": false}""" }}]
+}"""
+
+private const val HELLO = "event: hello\ndata: {\"ok\":true}\n\n"
+private const val RETRY_12 = "event: job.retry\ndata: {\"series_id\":1,\"job_type\":\"download_batch\",\"message\":\"timeout\"}\n\n"
+private const val FAILED_12 = "event: job.failed\ndata: {\"series_id\":1,\"job_type\":\"download_batch\"}\n\n"
 
 private const val DONE_12 = "event: job.done\ndata: {\"series_id\":1,\"job_type\":\"download_batch\"}\n\n"
 private const val DONE_OTHER = "event: job.done\ndata: {\"series_id\":2,\"job_type\":\"download_batch\"}\n\n"
@@ -81,6 +102,8 @@ class SeriesDetailDownloadsTest {
         var eventHits = 0
         var markedAtPost: Boolean? = null
         var downloadBodySent: String? = null
+        val volumeAsks = mutableListOf<Long>()
+        var queuedVolumes = emptySet<Long>()
 
         val api: SoshuhenApi by lazy {
             val json = headersOf(HttpHeaders.ContentType, "application/json")
@@ -93,9 +116,16 @@ class SeriesDetailDownloadsTest {
                             path.endsWith("/resume") -> respondError(HttpStatusCode.NotFound)
                             path == "/api/events" -> {
                                 eventHits++
-                                when (val body = events()) {
-                                    null -> respond(ByteChannel(), HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/event-stream"))
-                                    "500" -> respondError(HttpStatusCode.InternalServerError)
+                                val body = events()
+                                when {
+                                    body == null -> respond(ByteChannel(), HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/event-stream"))
+                                    // Frames first, then a stream that stays open like the real one.
+                                    body.startsWith("OPEN:") -> {
+                                        val channel = ByteChannel(autoFlush = true)
+                                        channel.writeStringUtf8(body.removePrefix("OPEN:"))
+                                        respond(channel, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/event-stream"))
+                                    }
+                                    body == "500" -> respondError(HttpStatusCode.InternalServerError)
                                     else -> respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/event-stream"))
                                 }
                             }
@@ -104,6 +134,13 @@ class SeriesDetailDownloadsTest {
                                 downloadBodySent = request.body.toByteArray().decodeToString()
                                 if (download == HttpStatusCode.OK) respond(downloadBody, download, json) else respondError(download)
                             }
+                            path.startsWith("/api/volumes/") && path.endsWith("/download") -> {
+                                val id = path.removePrefix("/api/volumes/").removeSuffix("/download").toLong()
+                                volumeAsks += id
+                                if (id in queuedVolumes) respondError(HttpStatusCode.Conflict)
+                                else respond("""{"queued":true}""", HttpStatusCode.OK, json)
+                            }
+                            path == "/api/series/1/auto-download" -> respond("""{"ok":true,"auto_download":true,"queued":1}""", HttpStatusCode.OK, json)
                             path == "/api/series/1" -> respond(details[minOf(detailHits++, details.size - 1)], HttpStatusCode.OK, json)
                             else -> respondError(HttpStatusCode.NotFound)
                         }
@@ -115,9 +152,11 @@ class SeriesDetailDownloadsTest {
     }
 
     private val copies = mutableListOf<Long>()
+    private var copyGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
     private val copy: suspend (Long, (SyncProgress) -> Unit) -> ImportReport = { id, step ->
         copies += id
         step(SyncProgress.Starting)
+        copyGate?.await()
         ImportReport(emptyMap(), emptyMap(), 0, null)
     }
 
@@ -144,7 +183,7 @@ class SeriesDetailDownloadsTest {
     @Test fun doneEventReloadsAndCopiesOnce() = runTest(dispatcher) {
         val server = Server(
             listOf(detail("known"), detail("queued"), detail("downloaded", "/manga/frieren/c2.cbz")),
-            events = { DONE_12 },
+            events = { "OPEN:$DONE_12" },
         )
         val vm = vm(server)
         advanceUntilIdle()
@@ -229,5 +268,93 @@ class SeriesDetailDownloadsTest {
         advanceUntilIdle()
         assertFalse(vm.isListening)
         assertEquals(1, server.eventHits)
+    }
+
+    // I1: the job ended before the stream connected; the greeting's reload finds it.
+    @Test fun doneBeforeConnectingIsCaughtOnHello() = runTest(dispatcher) {
+        val server = Server(
+            listOf(detail("known"), detail("queued"), detail("downloaded", "/manga/frieren/c2.cbz")),
+            events = { "OPEN:$HELLO" },
+        )
+        val vm = vm(server)
+        advanceUntilIdle()
+        vm.requestChapter(row(vm, 12))
+        advanceUntilIdle()
+        assertEquals(listOf(1L), copies)
+        assertFalse(vm.isListening)
+    }
+
+    // I2: a copy in progress must not stop the stream being read.
+    @Test fun aCopyDoesNotStopTheStreamBeingRead() = runTest(dispatcher) {
+        copyGate = kotlinx.coroutines.CompletableDeferred()
+        val server = Server(
+            listOf(detail2("known", "known"), detail2("downloaded", "downloading")),
+            events = { "OPEN:$HELLO$RETRY_12" },
+        )
+        val vm = vm(server)
+        advanceUntilIdle()
+        vm.requestMissing()
+        advanceUntilIdle()
+        assertEquals(listOf(1L), copies)
+        assertEquals("job.retry", vm.downloads.value.requested.lastEvent)
+        copyGate?.complete(Unit)
+        vm.viewModelScope.cancel()
+    }
+
+    // I2b: what lands while a copy runs is copied after it.
+    @Test fun whatLandsDuringACopyIsCopiedAfterIt() = runTest(dispatcher) {
+        copyGate = kotlinx.coroutines.CompletableDeferred()
+        val server = Server(
+            listOf(detail2("known", "known"), detail2("downloaded", "downloading"), detail2("downloaded", "downloaded")),
+            events = { "OPEN:$HELLO$DONE_12" },
+        )
+        val vm = vm(server)
+        advanceUntilIdle()
+        vm.requestMissing()
+        advanceUntilIdle()
+        copyGate?.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf(1L, 1L), copies)
+        vm.viewModelScope.cancel()
+    }
+
+    // I3: a volume someone else already queued is not a failure of the whole request.
+    @Test fun aVolumeAlreadyQueuedDoesNotFailTheRest() = runTest(dispatcher) {
+        val server = Server(listOf(novel(41L to "known", 42L to "known")), events = { null })
+        server.queuedVolumes = setOf(41L)
+        val vm = vm(server)
+        advanceUntilIdle()
+        vm.requestMissing()
+        advanceUntilIdle()
+        assertNull(vm.notice.value)
+        assertEquals(listOf(41L, 42L), server.volumeAsks)
+        assertEquals(setOf(41L, 42L), vm.downloads.value.requested.volumes)
+        vm.viewModelScope.cancel()
+    }
+
+    // I4: auto-download queues only known and streaming chapters.
+    @Test fun autoDownloadRecordsOnlyWhatTheServerQueues() = runTest(dispatcher) {
+        val server = Server(listOf(detail2("skipped", "known")), events = { null })
+        val vm = vm(server)
+        advanceUntilIdle()
+        vm.setAutoDownload(true)
+        advanceUntilIdle()
+        assertEquals(setOf(12L), vm.downloads.value.requested.chapters)
+        vm.viewModelScope.cancel()
+    }
+
+    // I5: a failed batch can leave its rows downloading until the server reclaims them, silently.
+    @Test fun aRowLeftDownloadingAfterAFailureIsCheckedAgain() = runTest(dispatcher) {
+        val server = Server(
+            listOf(detail("known"), detail("queued"), detail("downloading"), detail("known")),
+            events = { "OPEN:$FAILED_12" },
+        )
+        val vm = vm(server)
+        advanceUntilIdle()
+        vm.requestChapter(row(vm, 12))
+        advanceUntilIdle()
+        assertEquals(4, server.detailHits)
+        assertEquals(DownloadNote.CouldNotDownload, noteFor(row(vm, 12).state, true, vm.downloads.value.requested))
+        assertFalse(vm.isListening)
     }
 }
