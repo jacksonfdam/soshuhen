@@ -341,7 +341,8 @@ private fun ChapterLine(row: ChapterRow, current: Boolean, readable: Boolean, on
             row.title.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
             color = Tokens.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        // Where the web says "streams": here a chapter is read from a file or not at all.
+        // Only what cannot be opened from where the tablet is: at home a chapter the
+        // server has not downloaded streams through it, so it carries no tag.
         if (!readable) {
             Text(
                 if (row.availability == Availability.NotDownloaded) "not downloaded" else "not on device",
