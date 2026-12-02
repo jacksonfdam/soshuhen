@@ -20,6 +20,8 @@ data class VolumeRow(
     val onlyCopy: Boolean = false,
     // The server deleted its copy for a device.
     val offloaded: Boolean = false,
+    // The server's own word for the volume, which decides whether it can be asked for.
+    val state: String? = null,
 )
 
 /** A web novel volume's chapters; [volume] is null for the chapters no volume's range covers. */
@@ -56,6 +58,7 @@ fun proseRows(
             },
             onlyCopy = it.state != null && it.state != "downloaded",
             offloaded = it.state == OFFLOADED,
+            state = it.state,
         )
     }
     val chapters = chapterRows(detail, onDeviceChapters).sortedBy { it.number }

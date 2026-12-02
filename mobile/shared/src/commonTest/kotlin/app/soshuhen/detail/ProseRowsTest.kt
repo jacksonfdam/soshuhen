@@ -42,6 +42,14 @@ class ProseRowsTest {
         assertNull(rows.light[2].id)
     }
 
+    @Test fun aVolumeRowCarriesTheServersState() {
+        val detail = SeriesDetail(
+            novel, emptyList(),
+            volumes = listOf(SeriesVolume(id = 4, number = 1.0, edition = "light", state = "queued")),
+        )
+        assertEquals("queued", proseRows(detail, emptySet(), emptySet(), null).light.single().state)
+    }
+
     @Test fun webChaptersGroupUnderTheirVolumeRange() {
         val detail = SeriesDetail(
             novel, (1..6).map { chapter(it.toLong(), it.toDouble()) } + chapter(7, 2.5),
