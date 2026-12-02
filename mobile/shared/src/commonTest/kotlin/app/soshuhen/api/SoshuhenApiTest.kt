@@ -174,6 +174,66 @@ class SoshuhenApiTest {
             api("").pageUrl(5, 3),
         )
     }
+
+    private fun answering(
+        body: String,
+        requests: MutableList<HttpRequestData>,
+        status: HttpStatusCode = HttpStatusCode.OK,
+    ): SoshuhenApi {
+        val engine = MockEngine { request ->
+            requests += request
+            respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+        return SoshuhenApi("http://10.0.0.5:8080", soshuhenHttpClient(engine))
+    }
+
+    private suspend fun jsonBody(request: HttpRequestData) =
+        kotlinx.serialization.json.Json.parseToJsonElement(request.body.toByteArray().decodeToString())
+
+    @Test
+    fun requestDownloadSendsTheChapterAsBothEnds() = runTest {
+        val requests = mutableListOf<HttpRequestData>()
+        val queued = answering("""{"ok":true,"queued":1}""", requests).requestDownload(7, 12.0, 12.0)
+        assertEquals(1, queued)
+        val request = requests.single()
+        assertEquals(HttpMethod.Post, request.method)
+        assertEquals("/api/series/7/download", request.url.encodedPath)
+        assertEquals(
+            kotlinx.serialization.json.Json.parseToJsonElement("""{"from_chapter":12.0,"to_chapter":12.0}"""),
+            jsonBody(request),
+        )
+    }
+
+    @Test
+    fun requestDownloadWithoutEndsAsksForEverything() = runTest {
+        val requests = mutableListOf<HttpRequestData>()
+        val queued = answering("""{"ok":true,"queued":4}""", requests).requestDownload(7)
+        assertEquals(4, queued)
+        val body = jsonBody(requests.single()) as kotlinx.serialization.json.JsonObject
+        // The server reads an absent end and a null one alike: no bound.
+        assertTrue(body["from_chapter"].let { it == null || it is kotlinx.serialization.json.JsonNull })
+        assertTrue(body["to_chapter"].let { it == null || it is kotlinx.serialization.json.JsonNull })
+    }
+
+    @Test
+    fun requestVolumeDownloadReportsQueued() = runTest {
+        val requests = mutableListOf<HttpRequestData>()
+        assertTrue(answering("""{"queued":true}""", requests).requestVolumeDownload(3))
+        assertEquals("/api/volumes/3/download", requests.single().url.encodedPath)
+        val refused = assertFailsWith<ApiException> {
+            answering("""{"detail":"volume is queued"}""", mutableListOf(), HttpStatusCode.Conflict).requestVolumeDownload(3)
+        }
+        assertEquals(409, refused.status)
+    }
+
+    @Test
+    fun setAutoDownloadSendsEnabled() = runTest {
+        val requests = mutableListOf<HttpRequestData>()
+        val queued = answering("""{"ok":true,"auto_download":true,"queued":3}""", requests).setAutoDownload(7, true)
+        assertEquals(3, queued)
+        assertEquals("/api/series/7/auto-download", requests.single().url.encodedPath)
+        assertEquals(kotlinx.serialization.json.Json.parseToJsonElement("""{"enabled":true}"""), jsonBody(requests.single()))
+    }
 }
 
 class RedirectTest {

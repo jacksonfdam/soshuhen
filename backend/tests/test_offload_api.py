@@ -134,6 +134,16 @@ async def test_volume_download_queues_once(client):
     assert state == "queued"
 
 
+async def test_volume_download_job_names_its_series(client):
+    series_id = await _series("prose")
+    volume_id = await _volume(series_id, 1, "offloaded")
+    await client.post(f"/api/volumes/{volume_id}/download")
+    job_series = (
+        await _exec("select series_id from job where type = 'volume_download'")
+    ).scalar_one()
+    assert job_series == series_id
+
+
 async def test_volume_download_refuses_downloaded_and_unknown(client):
     series_id = await _series("prose")
     volume_id = await _volume(series_id, 1, "downloaded")

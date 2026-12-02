@@ -45,7 +45,9 @@ async def download(volume_id: int, session: Session) -> dict[str, bool]:
     or one that failed, comes back through here.
     """
     row = (
-        await session.execute(text("select state from volume where id = :id"), {"id": volume_id})
+        await session.execute(
+            text("select state, series_id from volume where id = :id"), {"id": volume_id}
+        )
     ).first()
     if row is None:
         raise HTTPException(status_code=404, detail=f"volume {volume_id} not found")
@@ -56,6 +58,9 @@ async def download(volume_id: int, session: Session) -> dict[str, bool]:
         JobType.VOLUME_DOWNLOAD,
         {"volume_id": volume_id},
         priority=0,
+        # Its events then carry the series, which is what the Android app's
+        # series screen listens for while it waits to copy the volume.
+        series_id=row.series_id,
         dedupe_key=f"volume_download:{volume_id}",
     )
     if job_id is not None:

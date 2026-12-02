@@ -40,6 +40,21 @@ private data class PrefsBody(val mode: String, val scale: String, val background
 class ApiException(val status: Int) : Exception("server answered $status")
 
 @Serializable
+private data class DownloadBody(
+    @SerialName("from_chapter") val from: Double?,
+    @SerialName("to_chapter") val to: Double?,
+)
+
+@Serializable
+private data class AutoDownloadBody(val enabled: Boolean)
+
+@Serializable
+private data class QueuedCount(val queued: Int)
+
+@Serializable
+private data class QueuedFlag(val queued: Boolean)
+
+@Serializable
 private data class UnlockBody(val pin: String)
 
 @Serializable
@@ -58,7 +73,10 @@ class SoshuhenApi(val baseUrl: String, private val base: HttpClient, val profile
 
     // Set once on the client rather than at each call: a request that forgot
     // the header would act for the manager, and write to the manager's lists.
-    private val client: HttpClient =
+    private val client: HttpClient get() = httpClient
+
+    // Internal so the event stream, in its own file, sends the profile header too.
+    internal val httpClient: HttpClient =
         if (profileKey == 0L) base else base.config { defaultRequest { header(PROFILE_HEADER, profileKey.toString()) } }
 
     /** The same server, as another profile. A queued event is sent as whoever recorded it. */
@@ -89,6 +107,32 @@ class SoshuhenApi(val baseUrl: String, private val base: HttpClient, val profile
         checked(client.get("$baseUrl/api/series/$id")).bodyAsText()
 
     suspend fun seriesDetail(id: Long): SeriesDetail = SoshuhenJson.decodeFromString(seriesDetailJson(id))
+
+    /**
+     * Ask the server to download the chapters between [from] and [to], both
+     * inclusive; null on either side is no bound. Returns how many were queued.
+     * The server does the fetching: the app only ever asks.
+     */
+    suspend fun requestDownload(seriesId: Long, from: Double? = null, to: Double? = null): Int =
+        checked(
+            client.post("$baseUrl/api/series/$seriesId/download") {
+                contentType(ContentType.Application.Json)
+                setBody(DownloadBody(from, to))
+            },
+        ).body<QueuedCount>().queued
+
+    /** One novel volume. The server answers 409 for a volume already queued or downloaded. */
+    suspend fun requestVolumeDownload(volumeId: Long): Boolean =
+        checked(client.post("$baseUrl/api/volumes/$volumeId/download")).body<QueuedFlag>().queued
+
+    /** Turning it on also queues everything missing; returns how many. */
+    suspend fun setAutoDownload(seriesId: Long, enabled: Boolean): Int =
+        checked(
+            client.post("$baseUrl/api/series/$seriesId/auto-download") {
+                contentType(ContentType.Application.Json)
+                setBody(AutoDownloadBody(enabled))
+            },
+        ).body<QueuedCount>().queued
 
     suspend fun resume(seriesId: Long): Resume? {
         val response = client.get("$baseUrl/api/reader/series/$seriesId/resume")
