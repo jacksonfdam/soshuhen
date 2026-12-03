@@ -135,7 +135,7 @@ export function ChapterTable({
   // Newest first by default: chapter 1 of 313 is the end a reader has already
   // left behind, and it is what the pipeline touched least recently. Oldest
   // first is for starting a series, and its preview is the first chapters.
-  const ordered = order === 'newest' ? [...shown].reverse() : shown
+  const ordered = order === 'newest' ? shown.toReversed() : shown
   const visible = bounded ? ordered.slice(0, PREVIEW_ROWS) : ordered
   const next = chapters.find((chapter) => !isRead(chapter))
   // The furthest chapter actually held, not `progress` itself: a series with a

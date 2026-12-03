@@ -33,7 +33,7 @@ export function ReadAloudBar({
   onConfigure: (next: SpeechSettings) => void
   onClose: () => void
 }) {
-  const ordered = [...voices].sort(
+  const ordered = voices.toSorted(
     (a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name),
   )
   return (

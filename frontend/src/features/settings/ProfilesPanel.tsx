@@ -43,7 +43,7 @@ export function ProfilesPanel({
   }
   if (!data) return <Skeleton className="h-32 w-full" />
 
-  const profiles = [...data].sort((a, b) => a.position - b.position || a.id - b.id)
+  const profiles = data.toSorted((a, b) => a.position - b.position || a.id - b.id)
   // Back from a sign-in started for someone: say whose account it was, until
   // something newer replaces the notice.
   const connected = connectedNotice(new URLSearchParams(window.location.search), profiles)
