@@ -199,6 +199,16 @@ follows. A tab that is
 not in front also raises a desktop notification through the browser's own Notification API. That
 needs no push service, which is also why it happens only while a tab is open.
 
+Writing is source-agnostic: `record` inserts one row per run per series, regardless of what the
+profiles reading it have set its status to. The bell filters on read instead, using the
+`IN_READING` scope in `api/library_scope.py`: a row only reaches `/api/notifications` for a profile
+whose `list_entry` for that series has `status = 'reading'`. Plan-to-read, on-hold, completed and
+dropped make no sound, because new chapters on a series a profile is not actively reading is noise,
+not news. The manager keeps the unclaimed-series fallback the library screen uses, so J-Novel
+volumes and imported files - which hold no `list_entry` at all - still ring the bell. The retention
+sweep in `notifications.record` matches the same predicate: a profile that cannot see a row cannot
+be waited on to read it, or the row would never prune.
+
 The source registry travels the same way in the other direction. Every process builds its own in
 memory at boot. When Settings enables or disables a site, or saves a setting a source is built from
 (the MangaFire cookie), the API calls `pg_notify('sources_changed')` in the same transaction and
