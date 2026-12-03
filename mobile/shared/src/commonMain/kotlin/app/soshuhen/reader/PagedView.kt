@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,7 +48,9 @@ internal class Zoom {
         private set
     private var size = IntSize.Zero
 
-    val zoomed: Boolean get() = scale > 1f
+    // Derived so a reader in composition (the pager's userScrollEnabled) is
+    // invalidated only when zoom starts or ends, not on every frame of a pinch.
+    val zoomed: Boolean by derivedStateOf { scale > 1f }
 
     fun resize(to: IntSize) {
         size = to
