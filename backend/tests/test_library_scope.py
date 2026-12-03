@@ -47,14 +47,22 @@ async def _series(session, slug: str) -> int:
     ).scalar_one()
 
 
-async def _entry(session, profile_id: int, series_id: int, media_id: str, progress: int) -> None:
+async def _entry(
+    session,
+    profile_id: int,
+    series_id: int,
+    media_id: str,
+    progress: int,
+    *,
+    status: str = "reading",
+) -> None:
     await session.execute(
         text(
             "insert into list_entry (profile_id, provider, provider_media_id, series_id, status,"
             " user_progress_chapter, synonyms, raw, updated_at)"
-            " values (:p, 'anilist', :m, :s, 'reading', :n, '[]', '{}', now())"
+            " values (:p, 'anilist', :m, :s, :st, :n, '[]', '{}', now())"
         ),
-        {"p": profile_id, "m": media_id, "s": series_id, "n": progress},
+        {"p": profile_id, "m": media_id, "s": series_id, "n": progress, "st": status},
     )
 
 
@@ -130,6 +138,25 @@ async def test_reading_a_notification_is_per_profile(client, library):
     assert owner["unread_count"] == 0
     assert kid["unread_count"] == 1
     assert kid["items"][0]["read_at"] is None
+
+
+async def test_no_notification_for_a_series_the_owner_is_not_reading(client, library):
+    """plan_to_read, on_hold, completed and dropped are noise, not news."""
+    async with get_sessionmaker()() as session:
+        parked = await _series(session, "Parked")
+        await _entry(session, library["owner"], parked, "99", 0, status="plan_to_read")
+        await session.commit()
+    await _notify(parked)
+    owner = (await client.get("/api/notifications")).json()
+    assert owner["items"] == [] and owner["unread_count"] == 0
+
+
+async def test_unclaimed_series_still_notifies_the_manager(client, library):
+    """J-Novel volumes and imports hold no list_entry; the manager keeps the bell."""
+    await _notify(library["D"])
+    owner = (await client.get("/api/notifications")).json()
+    assert {item["series_id"] for item in owner["items"]} == {library["D"]}
+    assert owner["unread_count"] == 1
 
 
 async def test_updates_screen_is_scoped(client, library):

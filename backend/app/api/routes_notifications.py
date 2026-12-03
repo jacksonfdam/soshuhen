@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api import library_scope
 from app.api.deps import CurrentProfile, db_session
-from app.api.library_scope import IN_LIBRARY
+from app.api.library_scope import IN_READING
 from app.notifications import announce_read
 
 router = APIRouter(prefix="/api", tags=["notifications"])
@@ -38,7 +38,7 @@ async def list_notifications(
                   join series s on s.id = n.series_id
                   left join notification_read r
                     on r.notification_id = n.id and r.profile_id = :profile_id
-                 where {IN_LIBRARY}
+                 where {IN_READING}
                  order by n.created_at desc, n.id desc
                  limit :limit
                 """
@@ -57,7 +57,7 @@ async def list_notifications(
                  where not exists (select 1 from notification_read r
                                     where r.notification_id = n.id
                                       and r.profile_id = :profile_id)
-                   and {IN_LIBRARY}
+                   and {IN_READING}
                 """
             ),
             library_scope.params(profile),
@@ -122,7 +122,7 @@ async def mark_all_read(session: Session, profile: CurrentProfile) -> dict[str, 
                  where not exists (select 1 from notification_read r
                                     where r.notification_id = n.id
                                       and r.profile_id = :profile_id)
-                   and {IN_LIBRARY}
+                   and {IN_READING}
                 """
             ),
             library_scope.params(profile),

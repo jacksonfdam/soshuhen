@@ -71,9 +71,16 @@ async def record(
                     where r.notification_id = n.id
                       and r.read_at >= now() - make_interval(days => :days))
                and not exists (
+                   -- Matches the visibility rule the bell uses (IN_READING):
+                   -- only a profile that would see the row keeps it around.
+                   -- A plan_to_read or dropped entry never sees the row, so
+                   -- waiting on it to be read would hold the notification
+                   -- forever.
                    select 1 from profile p
                     where (exists (select 1 from list_entry le
-                                    where le.series_id = n.series_id and le.profile_id = p.id)
+                                    where le.series_id = n.series_id
+                                      and le.profile_id = p.id
+                                      and le.status = 'reading')
                            or (p.is_manager
                                and not exists (select 1 from list_entry le
                                                 where le.series_id = n.series_id)))
