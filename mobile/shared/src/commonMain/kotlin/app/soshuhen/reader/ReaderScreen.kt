@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -47,7 +48,7 @@ fun ReaderScreen(model: ReaderViewModel, seriesTitle: String, onBack: () -> Unit
 @Composable
 private fun Reader(ui: ReaderUi, seriesTitle: String, model: ReaderViewModel, onBack: () -> Unit) {
     val mode = ui.prefs.mode
-    var panel by remember { mutableStateOf<Panel?>(null) }
+    var panel by rememberSaveable { mutableStateOf<Panel?>(null) }
     val background = when (ui.prefs.background) {
         "white" -> Tokens.readerWhite
         "gray" -> Tokens.readerGray

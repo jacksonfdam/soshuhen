@@ -28,7 +28,7 @@ import app.soshuhen.ui.ProgressBar
 import app.soshuhen.ui.ButtonVariant
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -260,7 +260,7 @@ private fun StatusDot(color: Color) {
 
 @Composable
 private fun StorageBlock(storage: StorageUi) {
-    var open by remember { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(Tokens.space.xs)) {
         val space = storage.space
         Text(

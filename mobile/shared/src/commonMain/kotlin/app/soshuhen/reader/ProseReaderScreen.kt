@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -95,8 +96,8 @@ private fun styles(style: ProseStyle, color: Color): Styles {
 
 @Composable
 private fun ProseReader(ui: ProseUi, seriesTitle: String, model: ProseReaderViewModel, onBack: () -> Unit) {
-    var settings by remember { mutableStateOf(false) }
-    var ended by remember(ui.ref) { mutableStateOf(false) }
+    var settings by rememberSaveable { mutableStateOf(false) }
+    var ended by rememberSaveable(ui.ref) { mutableStateOf(false) }
     val ink = ink(ui.style.background)
     val styles = styles(ui.style, ink.text)
     val current by rememberUpdatedState(ui)

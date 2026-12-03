@@ -38,7 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -221,7 +221,7 @@ private val backgrounds = listOf("black" to "Black", "gray" to "Gray", "white" t
 /** The web's SettingsPanel: Layout holds the mode, Image the scale and background. */
 @Composable
 internal fun SettingsSheet(prefs: ReaderPrefs, onChange: (ReaderPrefs) -> Unit, onClose: () -> Unit) {
-    var tab by remember { mutableStateOf("layout") }
+    var tab by rememberSaveable { mutableStateOf("layout") }
     // Two pages side by side are each a quarter of a phone: offered from a
     // tablet's width up. A series already set to it keeps the choice visible.
     val wide = currentWindowAdaptiveInfoV2().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
