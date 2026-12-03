@@ -1,5 +1,6 @@
 package app.soshuhen.core
 
+import app.soshuhen.api.quickToConnect
 import app.soshuhen.server.ServerLocator
 import app.soshuhen.server.ServerScanner
 import app.soshuhen.server.identityProbe
@@ -35,7 +36,7 @@ class AppGraph(
     val books: BookExtractor,
 ) {
     val store: ServerStore = InstanceGuard(servers, local)
-    val probe = identityProbe(client)
+    val probe = identityProbe(client.quickToConnect())
     val scanner = ServerScanner(probe)
     val library = DeviceLibrary(local, folder)
     val session = Session(store, ServerLocator(probe, scanner), network, client, scope)

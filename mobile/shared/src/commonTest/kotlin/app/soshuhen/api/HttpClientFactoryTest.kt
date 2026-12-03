@@ -20,4 +20,16 @@ class HttpClientFactoryTest {
         base.get("http://10.0.0.5:8080/api/series")
         assertEquals(15_000L, requests.last().getCapabilityOrNull(HttpTimeoutCapability)?.requestTimeoutMillis)
     }
+
+    @Test fun apiCallsWaitLongerToConnectThanTheHomeProbe() = runTest {
+        val requests = mutableListOf<HttpRequestData>()
+        val base = soshuhenHttpClient(MockEngine { request -> requests += request; respond("", HttpStatusCode.OK) })
+        base.get("http://10.0.0.5:8080/api/series")
+        assertEquals(API_CONNECT_MILLIS, requests.last().getCapabilityOrNull(HttpTimeoutCapability)?.connectTimeoutMillis)
+        base.quickToConnect().get("http://10.0.0.5:8080/api/identity")
+        assertEquals(PROBE_CONNECT_MILLIS, requests.last().getCapabilityOrNull(HttpTimeoutCapability)?.connectTimeoutMillis)
+        // The quick client changes only how long it waits to connect.
+        assertEquals(15_000L, requests.last().getCapabilityOrNull(HttpTimeoutCapability)?.requestTimeoutMillis)
+    }
+
 }

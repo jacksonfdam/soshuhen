@@ -17,13 +17,26 @@ val SoshuhenJson = Json {
     explicitNulls = false
 }
 
+/**
+ * How long an API call waits for its connection to open. Three seconds looked
+ * like plenty on a LAN, but on a 2.4 GHz tablet in power save one lost SYN is
+ * retried after about three seconds: every sync stopped on its first request
+ * with "Lost the server while copying" before it had copied anything.
+ */
+const val API_CONNECT_MILLIS = 10_000L
+
+/**
+ * How long the home check waits for the saved address. Away from home it does
+ * not exist and nothing refuses the connection, so this is how long every
+ * screen waits to learn it is not at home; a miss falls back to the scan.
+ */
+const val PROBE_CONNECT_MILLIS = 3_000L
+
 fun soshuhenHttpClient(engine: HttpClientEngine? = null): HttpClient {
     val configure: io.ktor.client.HttpClientConfig<*>.() -> Unit = {
         install(ContentNegotiation) { json(SoshuhenJson) }
         install(HttpTimeout) {
-            // The server is on the same LAN: a connection that has not opened
-            // in three seconds is not going to.
-            connectTimeoutMillis = 3_000
+            connectTimeoutMillis = API_CONNECT_MILLIS
             requestTimeoutMillis = 15_000
         }
         expectSuccess = false
@@ -46,6 +59,13 @@ const val SOURCE_WAIT_MILLIS = 75_000L
 private val WaitForTheSource = createClientPlugin("WaitForTheSource") {
     onRequest { request, _ -> request.timeout { requestTimeoutMillis = SOURCE_WAIT_MILLIS } }
 }
+
+private val QuickToConnect = createClientPlugin("QuickToConnect") {
+    onRequest { request, _ -> request.timeout { connectTimeoutMillis = PROBE_CONNECT_MILLIS } }
+}
+
+/** The same client and engine, for the home check that must give up quickly. */
+fun HttpClient.quickToConnect(): HttpClient = config { install(QuickToConnect) }
 
 /** The same client and engine, for requests that may wait on the source. */
 fun HttpClient.waitingForTheSource(): HttpClient = config { install(WaitForTheSource) }
