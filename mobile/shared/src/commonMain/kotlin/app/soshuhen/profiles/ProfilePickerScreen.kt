@@ -4,12 +4,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +28,7 @@ import app.soshuhen.ui.theme.Tokens
 private const val DIMMED = 0.4f
 
 /** Who is reading. A PIN keeps someone out of the wrong profile by a wrong tap; it is not a lock. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProfilePickerScreen(model: ProfilesViewModel) {
     val state by model.state.collectAsState()
@@ -39,12 +40,13 @@ fun ProfilePickerScreen(model: ProfilesViewModel) {
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Tokens.space.lg)) {
             Text("Who's reading?", style = MaterialTheme.typography.headlineSmall, color = Tokens.onSurface)
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(Tokens.box.avatarLg + Tokens.space.lg),
-                horizontalArrangement = Arrangement.spacedBy(Tokens.space.lg),
+            // An adaptive grid spans the whole width and fills its columns from the left, so two
+            // profiles on a tablet sat at the edge under a centred title.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Tokens.space.lg, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(Tokens.space.lg),
             ) {
-                items(state.profiles, key = { it.id }) { profile -> Tile(profile, state.atHome, model::choose) }
+                state.profiles.forEach { profile -> Tile(profile, state.atHome, model::choose) }
             }
         }
     }
@@ -55,7 +57,7 @@ private fun Tile(profile: Profile, atHome: Boolean, onChoose: (Profile) -> Unit)
     // Away from home a PIN cannot be checked, so the profile is shown but shut.
     val shut = profile.hasPin && !atHome
     Column(
-        Modifier.alpha(if (shut) DIMMED else 1f).clickable(enabled = !shut) { onChoose(profile) },
+        Modifier.width(Tokens.box.avatarLg + Tokens.space.lg).alpha(if (shut) DIMMED else 1f).clickable(enabled = !shut) { onChoose(profile) },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Tokens.space.xs),
     ) {
