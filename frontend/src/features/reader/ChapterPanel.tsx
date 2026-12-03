@@ -33,7 +33,7 @@ export function ChapterPanel({
       )}
       {data && (
         <ul className="flex flex-col">
-          {[...data].reverse().map((chapter) => {
+          {data.toReversed().map((chapter) => {
             const current = chapter.id === currentId
             return (
               <li key={chapter.id}>

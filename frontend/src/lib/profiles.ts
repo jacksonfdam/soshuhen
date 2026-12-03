@@ -57,7 +57,7 @@ export function reorder(
   id: number,
   direction: -1 | 1,
 ): { id: number; position: number }[] {
-  const sorted = [...profiles].sort((a, b) => a.position - b.position || a.id - b.id)
+  const sorted = profiles.toSorted((a, b) => a.position - b.position || a.id - b.id)
   const at = sorted.findIndex((profile) => profile.id === id)
   if (at < 0 || sorted[at + direction] === undefined) return []
   ;[sorted[at], sorted[at + direction]] = [sorted[at + direction], sorted[at]]

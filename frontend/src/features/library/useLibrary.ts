@@ -168,7 +168,7 @@ export function useLibrary() {
       const matchesFormat = !format || formatKey(row) === format
       return matchesStatus && matchesQuery && matchesFormat
     })
-    return [...kept].sort(compare(sort))
+    return kept.toSorted(compare(sort))
   }, [all, status, query, format, sort])
 
   // Which formats the library actually holds, so the chips are the answer to a

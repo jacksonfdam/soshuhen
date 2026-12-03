@@ -20,7 +20,7 @@ export function PagedView({
   onZone: (zone: Zone) => void
 }) {
   // A right-to-left spread puts the earlier page on the right.
-  const ordered = rtl ? [...group].reverse() : group
+  const ordered = rtl ? group.toReversed() : group
 
   function click(event: MouseEvent<HTMLDivElement>) {
     const { left, width } = event.currentTarget.getBoundingClientRect()

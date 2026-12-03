@@ -4,6 +4,7 @@ import { Button, Card, Icon, NO_WRITE_TARGET, NoticeBar, ProgressBar, SegmentedC
 import type { ListStatus } from '../../lib/format'
 import { api, messageOf, type SeriesDetail } from '../../lib/api'
 import { formatChapter, relativeTime } from '../../lib/format'
+import { isCommitEnter } from '../../lib/keyboard'
 import { useIncrementFlash } from '../../ui/useIncrementFlash'
 
 // The three the mockup's own control offers. The full vocabulary has five;
@@ -176,7 +177,7 @@ export function ProgressManager({
               onFocus={(event) => event.target.select()}
               onBlur={commit}
               onKeyDown={(event) => {
-                if (event.key === 'Enter') event.currentTarget.blur()
+                if (isCommitEnter(event)) event.currentTarget.blur()
                 if (event.key === 'Escape') {
                   abandoned.current = true
                   event.currentTarget.blur()

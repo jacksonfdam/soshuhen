@@ -4,6 +4,7 @@ import { Button, CandidateList, Card, Icon, Skeleton, type SourceChoice } from '
 import { api, messageOf, type MappingPreview } from '../../lib/api'
 import { formatChapter } from '../../lib/format'
 import { useJobEvents } from '../../lib/useEvents'
+import { isCommitEnter } from '../../lib/keyboard'
 import { PROVIDER_LABEL } from '../../lib/format'
 
 // Markup reference: the "Pipeline & Mapeamento" block in
@@ -161,7 +162,7 @@ export function MappingPanel({
             spellCheck={false}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === 'Enter') void save()
+              if (isCommitEnter(event)) void save()
               if (event.key === 'Escape') setDraft(null)
             }}
             placeholder="https://mangadex.org/title/..."

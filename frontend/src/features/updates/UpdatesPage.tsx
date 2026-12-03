@@ -137,7 +137,7 @@ function SeriesRow({ series }: { series: SeriesGroup }) {
   // A missing cover leaves the tile empty rather than a broken image.
   const [cover, setCover] = useState(true)
   // Ascending inside a row: the run of numbers reads the way it will be read.
-  const chapters = [...series.chapters].sort((a, b) => a.number - b.number)
+  const chapters = series.chapters.toSorted((a, b) => a.number - b.number)
 
   return (
     <div className="flex items-center gap-space-sm rounded-lg bg-surface-container-low p-space-xs pr-space-md">
