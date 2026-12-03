@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import app.soshuhen.api.Profile
 import app.soshuhen.ui.Avatar
 import app.soshuhen.ui.ButtonVariant
@@ -62,7 +63,9 @@ fun PinPad(
         Avatar(profile.avatar, profile.name, Tokens.box.avatarLg)
         Text("Enter ${profile.name}'s PIN", style = MaterialTheme.typography.titleMedium, color = Tokens.onSurface)
         Row(
-            Modifier.offset(x = Tokens.space.md * shake.value).semantics { contentDescription = "${pin.length} digits entered" },
+            // Read in the offset block, so the shake moves the row during layout
+            // instead of recomposing the pad on every frame.
+            Modifier.offset { IntOffset((Tokens.space.md * shake.value).roundToPx(), 0) }.semantics { contentDescription = "${pin.length} digits entered" },
             horizontalArrangement = Arrangement.spacedBy(Tokens.space.sm),
         ) {
             repeat(MAX_PIN) { i ->
