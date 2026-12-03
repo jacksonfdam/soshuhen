@@ -34,7 +34,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -96,7 +96,7 @@ fun LibraryScreen(
     val marked by model.marked.collectAsStateWithLifecycle()
     val onDevice by model.onDevice.collectAsStateWithLifecycle()
     val atHome by model.atHome.collectAsStateWithLifecycle()
-    var notice by remember { mutableStateOf<String?>(null) }
+    var notice by rememberSaveable { mutableStateOf<String?>(null) }
     // One rule for the grid and the continue row, so neither opens what the
     // device cannot show.
     val open = { series: Series ->
