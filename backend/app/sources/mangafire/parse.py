@@ -1,7 +1,7 @@
 """Readers for MangaFire's JSON, kept pure so they can be tested from recordings.
 
-Every shape here was read from a real response recorded on 2026-09-16, not from
-the Kotlin DTOs. The two are close but not identical, and a parser written from
+Every shape here was read from a real response recorded on 2026-12-18 from
+`/api/v2`, not from the Kotlin DTOs. The two are close but not identical, and a parser written from
 the DTO of a client that is not this one is how this project has twice shipped
 something that only failed against the live service.
 """
@@ -24,12 +24,12 @@ COMIC_TYPES = {"manga", "manhwa", "manhua", "one_shot", "oneshot", "comic"}
 def parse_titles(payload: dict[str, Any], titles: list[str]) -> list[Candidate]:
     """Search results, best match first.
 
-    `hid` rather than `id` is what identifies a title everywhere else in this
-    API - the chapter list is addressed by it - so the candidate URL is built
-    from `url`, which already carries it.
+    The title's `id` is what addresses it elsewhere in this API - the chapter
+    list is keyed by it - and `url` already carries it, so the candidate URL is
+    built from that.
     """
     candidates: list[Candidate] = []
-    for item in payload.get("items") or []:
+    for item in payload.get("data") or []:
         name = item.get("title")
         if not name:
             continue
@@ -43,7 +43,7 @@ def parse_titles(payload: dict[str, Any], titles: list[str]) -> list[Candidate]:
                 source_url=f"{BASE_URL}{url}",
                 title=name,
                 cover_url=poster.get("large") or poster.get("medium"),
-                chapter_count=_int_or_none(item.get("latestChapter")),
+                chapter_count=_int_or_none(item.get("latest_chapter")),
                 year=_int_or_none(item.get("year")),
                 # (candidates, target), the same way as mangadex.py: the
                 # names this source offers, scored against each title the
@@ -62,7 +62,7 @@ def parse_chapters(payload: dict[str, Any]) -> list[ChapterRef]:
     fractional chapters, so it is read through Decimal rather than int.
     """
     chapters: list[ChapterRef] = []
-    for item in payload.get("items") or []:
+    for item in payload.get("data") or []:
         number = _decimal_or_none(item.get("number"))
         if number is None:
             continue
@@ -72,7 +72,7 @@ def parse_chapters(payload: dict[str, Any]) -> list[ChapterRef]:
         chapters.append(
             ChapterRef(
                 number=number,
-                url=f"{BASE_URL}/api/chapters/{chapter_id}",
+                url=f"{BASE_URL}/api/v2/chapters/{chapter_id}",
                 title=item.get("name") or None,
                 language=item.get("language") or "en",
             )
@@ -83,10 +83,10 @@ def parse_chapters(payload: dict[str, Any]) -> list[ChapterRef]:
 def has_next(payload: dict[str, Any]) -> bool:
     """Whether another page of chapters follows.
 
-    Naruto answers 704 chapters over 141 pages at the size the site chose, so a
-    reader that takes only the first page silently loses most of a long series.
+    Naruto answers 704 chapters over several pages, so a reader that takes only
+    the first page silently loses most of a long series.
     """
-    return bool((payload.get("meta") or {}).get("hasNext"))
+    return bool((payload.get("meta") or {}).get("has_more"))
 
 
 # The page CDN refuses a request without it: checked against a real chapter,
@@ -106,7 +106,7 @@ def parse_pages(payload: dict[str, Any]) -> list[PageRef]:
     data = payload.get("data") or {}
     return [
         PageRef(url=page["url"], headers=dict(PAGE_HEADERS))
-        for page in data.get("pages") or []
+        for page in (data.get("pages") or {}).get("items") or []
         if page.get("url")
     ]
 
@@ -121,9 +121,9 @@ def cross_references(payload: dict[str, Any]) -> dict[str, str]:
     """
     title = (payload.get("data") or {}).get("title") or {}
     found = {
-        "mal": title.get("malId") or "",
-        "anilist": title.get("anilistId") or "",
-        "mangabaka": title.get("mangabakaId") or "",
+        "mal": title.get("mal_id") or "",
+        "anilist": title.get("anilist_id") or "",
+        "mangabaka": title.get("mangabaka_id") or "",
     }
     return {provider: value for provider, value in found.items() if value}
 

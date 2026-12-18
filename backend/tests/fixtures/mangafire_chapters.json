@@ -1,54 +1,60 @@
 {
-  "items": [
+  "data": [
     {
-      "id": 1326884,
+      "id": "17j36r",
       "number": 700,
       "name": "Uzumaki Naruto!!",
+      "volume": 72,
       "language": "en",
       "type": "unofficial",
-      "createdAt": 1676684509
+      "created_at": 1757308339,
+      "updated_at": 1757308339
     },
     {
-      "id": 1326872,
+      "id": "j9wqzj",
       "number": 699,
       "name": "Unison Sign",
+      "volume": 72,
       "language": "en",
       "type": "unofficial",
-      "createdAt": 1676684490
+      "created_at": 1757308339,
+      "updated_at": 1757308339
     },
     {
-      "id": 1326867,
+      "id": "6qk1v2",
       "number": 698,
       "name": "Naruto and Sasuke, Part 5",
+      "volume": 72,
       "language": "en",
       "type": "unofficial",
-      "createdAt": 1676684475
+      "created_at": 1757308339,
+      "updated_at": 1757308339
     },
     {
-      "id": 1326862,
+      "id": "rpo121",
       "number": 697,
       "name": "Naruto and Sasuke, Part 4",
+      "volume": 72,
       "language": "en",
       "type": "unofficial",
-      "createdAt": 1676684460
+      "created_at": 1757308339,
+      "updated_at": 1757308339
     },
     {
-      "id": 1326854,
+      "id": "p4m6n4",
       "number": 696,
       "name": "Naruto and Sasuke, Part 3",
+      "volume": 72,
       "language": "en",
       "type": "unofficial",
-      "createdAt": 1676684445
+      "created_at": 1757308339,
+      "updated_at": 1757308339
     }
   ],
   "meta": {
-    "total": 704,
-    "perPage": 5,
     "page": 1,
-    "lastPage": 141,
-    "from": 1,
-    "to": 5,
-    "hasNext": true,
-    "hasPrev": false
+    "limit": 5,
+    "has_more": true,
+    "language": "en"
   }
 }

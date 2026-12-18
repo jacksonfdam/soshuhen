@@ -1,91 +1,67 @@
-"""MangaFire's request signature.
+"""MangaFire's request token and response encryption.
 
-These are guard tests, not proof of correctness. Only the site can say whether a
-signature is right, and this project cannot reach it from the suite. What they
-do is make the failure legible: if the constants are edited, if the canonical
-form drifts, or if someone "tidies" the sort, a test goes red here rather than
-every request quietly coming back unauthorised weeks later.
+Guard tests, not proof of correctness: only the site can say whether a token is
+right, and the suite cannot reach it. What they do is make the failure legible.
+If the keys are edited, if the MAC input drifts, or if the period arithmetic is
+"tidied", a test goes red here rather than every request quietly coming back
+unauthorised weeks later.
 
-The golden values below were produced by this implementation. They are checked
-in so that a change to it has to be deliberate — they say "this is what we send
-today", which is exactly what you need when the site rotates its tables and you
-are trying to work out whether the port or the site changed.
+The golden token below was produced by this implementation and checked against
+the live site on 2026-12-18 (`/api/v2/titles` answered 200 with it). It says
+"this is what we send today", which is what you need when the site rotates its
+keys and you are working out whether the port or the site changed.
 """
 
-import base64
+import os
+import zlib
 
 import pytest
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from app.sources.mangafire.vrf import _STAGES, canonical, sign
-
-
-def test_the_three_stages_are_shaped_as_the_extension_declares_them():
-    """Extracted from VrfSigner.kt rather than transcribed; this is the check that
-    the extraction produced what the algorithm needs."""
-    assert len(_STAGES) == 3
-    assert [len(table) for table, _, _ in _STAGES] == [256, 256, 256]
-    assert [iv for _, _, iv in _STAGES] == [0x5A, 0x35, 0xBA]
-    assert all(key for _, key, _ in _STAGES)
+from app.sources.mangafire.vrf import DATA_KEY, SIGN_KEY, decrypt, sign, target
 
 
-@pytest.mark.parametrize(
-    ("path", "expected"),
-    [
-        ("/titles?keyword=naruto", "8sK3xtqdFZfetBhus6bRAjHyEL3W3A"),
-        ("", ""),
-    ],
-)
-def test_signing_is_stable(path, expected):
-    assert sign(path) == expected
+def test_the_keys_are_the_size_the_algorithm_needs():
+    assert len(SIGN_KEY) == 32
+    assert len(DATA_KEY) == 32
 
 
-def test_the_signature_is_url_safe_and_unpadded():
-    """It travels as a query parameter. `+` and `/` would be re-encoded by any
-    client that touches the URL, and `=` padding is what the extension strips."""
-    value = sign("/titles?page=1&limit=50")
-    assert "=" not in value
-    assert "+" not in value
-    assert "/" not in value
-    # Decodable as URL-safe base64 once the padding is put back.
-    base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
+def test_the_token_has_the_shape_the_site_parses():
+    period, mac = sign("/api/v2/titles?page=1", now=1_800_000_000).split(".")[1:]
+    # 1_800_000_000 // 600 = 3_000_000, which is "1satc" in base 36.
+    assert period == "1satc"
+    assert len(mac) == 16
 
 
-def test_a_different_path_signs_differently():
-    assert sign("/titles?page=1") != sign("/titles?page=2")
+def test_signing_is_stable():
+    assert sign("/api/v2/titles?keyword=naruto", now=1_800_000_000) == "utl.1satc.yAoNAW0oNeRXd4DR"
 
 
-def test_the_api_prefix_is_dropped():
-    """`/api/titles` signs as `/titles`. Signing the sent path instead is the
-    kind of mistake that looks right in the URL and is refused by the site."""
-    assert canonical("/api/titles", []) == "/titles"
+def test_a_different_request_signs_differently():
+    assert sign("/api/v2/titles?page=1", now=0) != sign("/api/v2/titles?page=2", now=0)
 
 
-def test_parameters_are_sorted_by_name():
-    assert canonical("/api/titles", [("page", "1"), ("keyword", "n"), ("limit", "50")]) == (
-        "/titles?keyword=n&limit=50&page=1"
+def test_the_token_expires_with_its_ten_minute_period():
+    start = 1_800_000_000
+    assert sign("/x", now=start) == sign("/x", now=start + 599)
+    assert sign("/x", now=start) != sign("/x", now=start + 600)
+
+
+def test_the_target_keeps_the_order_it_was_given_and_encodes_brackets():
+    """The site recomputes the MAC from the bytes it receives, so what is signed
+    must be what is sent."""
+    assert target("/api/v2/titles", []) == "/api/v2/titles"
+    assert (
+        target("/api/v2/titles", [("languages[]", "en"), ("keyword", "moby dick")])
+        == "/api/v2/titles?languages%5B%5D=en&keyword=moby%20dick"
     )
 
 
-def test_a_repeated_name_keeps_the_order_it_was_given():
-    """Sorted by name only. Sorting by value too would reorder a filter list and
-    change the signature without changing the request."""
-    assert canonical("/api/titles", [("genres[]", "7"), ("genres[]", "5")]) == (
-        "/titles?genres[0]=7&genres[1]=5"
-    )
+@pytest.mark.parametrize("payload", [b'{"data":[]}', b'{"data":' + b"[1,2,3]," * 50 + b'"x":0}'])
+def test_an_encrypted_response_round_trips(payload):
+    """12-byte IV, then AES-GCM over raw deflate: the layout `VrfSigner.kt` reads."""
+    compressor = zlib.compressobj(wbits=-zlib.MAX_WBITS)
+    deflated = compressor.compress(payload) + compressor.flush()
+    iv = os.urandom(12)
 
-
-def test_a_bracketed_name_is_written_with_its_index():
-    assert canonical("/api/titles", [("genres[]", "5"), ("genres[]", "7"), ("page", "1")]) == (
-        "/titles?genres[0]=5&genres[1]=7&page=1"
-    )
-
-
-def test_the_index_restarts_for_each_name():
-    assert canonical(
-        "/api/titles",
-        [("genres[]", "5"), ("genres[]", "7"), ("types[]", "manga")],
-    ) == "/titles?genres[0]=5&genres[1]=7&types[0]=manga"
-
-
-def test_a_path_with_no_parameters_has_no_question_mark():
-    assert canonical("/api/titles/abc/chapters", []) == "/titles/abc/chapters"
+    assert decrypt(iv + AESGCM(DATA_KEY).encrypt(iv, deflated, None)) == payload

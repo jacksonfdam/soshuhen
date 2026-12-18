@@ -1,152 +1,164 @@
 {
   "data": {
-    "id": 1326884,
+    "id": "17j36r",
     "number": 700,
     "name": "Uzumaki Naruto!!",
+    "volume": 72,
     "language": "en",
     "type": "unofficial",
-    "latest": 700,
+    "created_at": 1757308339,
+    "updated_at": 1757308339,
     "title": {
-      "id": 40271,
-      "hid": "92kk8",
-      "slug": "naruto",
-      "name": "Naruto",
-      "url": "/title/92kk8-naruto",
+      "id": "l33",
+      "slug": "narutoo",
+      "url": "/title/l33-narutoo",
+      "title": "Naruto",
       "type": "manga",
+      "content_rating": "safe",
+      "poster": {
+        "small": "https://s.mfcdn.nl/images/poster/b/4a/b4a08fca65ac3bcbd0fb8e69350b3d16@100.webp",
+        "medium": "https://s.mfcdn.nl/images/poster/b/4a/b4a08fca65ac3bcbd0fb8e69350b3d16@300.webp",
+        "large": "https://s.mfcdn.nl/images/poster/b/4a/b4a08fca65ac3bcbd0fb8e69350b3d16.webp"
+      },
       "languages": [
         "en",
+        "es",
         "es-la",
         "fr",
         "ja",
         "pt-br"
       ],
-      "hasVolumes": true,
-      "malId": "11",
-      "anilistId": "30011",
-      "mangabakaId": ""
+      "has_volumes": true,
+      "latest_chapter": 700,
+      "latest_volume": 72,
+      "mal_id": "11",
+      "anilist_id": "30011",
+      "mangabaka_id": "270"
     },
-    "pages": [
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7beb2541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7beb1541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7beb0541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7beb7541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7beb6541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7beb5541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7beb4541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7bebb541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7beba541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7bfb3541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7bfb2541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7bfb1541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7bfb0541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7bfb7541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7bfb6541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7bfb5541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7bfb4541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7bfbb541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7bfba541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7bcb3541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 2027,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7bcb2541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 2027,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7bcb1541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      },
-      {
-        "url": "https://o48.mfcdn3.xyz/mf/12a3db61fa0f4f41a6ce794a81a7e1039035ad4255a7bcb0541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
-        "width": 1013,
-        "height": 1600
-      }
-    ],
+    "pages": {
+      "items": [
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7beb2541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7beb1541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7beb0541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7beb7541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7beb6541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7beb5541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7beb4541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7bebb541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7beba541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7bfb3541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7bfb2541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7bfb1541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7bfb0541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7bfb7541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7bfb6541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7bfb5541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7bfb4541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7bfbb541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7bfba541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7bcb3541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 2133,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7bcb2541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 2133,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7bcb1541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        },
+        {
+          "url": "https://l1n.mfcdn3.xyz/mf/12a3db61fa0d4f41a6ca795ed5a7ee039733ad4255a7bcb0541e2dfab23ccb812a5cd519486725eaff/h/p.jpg",
+          "width": 1066,
+          "height": 1600
+        }
+      ]
+    },
     "prev": {
-      "id": 1326872,
+      "id": "j9wqzj",
       "number": 699,
       "language": "en",
-      "url": "/title/92kk8-naruto/chapter/1326872"
+      "url": "/title/l33-narutoo/chapter/j9wqzj"
     },
     "next": null
   }

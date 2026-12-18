@@ -1,7 +1,9 @@
 """MangaFire (mangafire.to).
 
-A JSON API rather than a scraped site, and every request is signed - see
-`vrf.py`.
+A JSON API rather than a scraped site, served under `/api/v2`. Every request
+is signed and every answer may be encrypted - see `vrf.py`. The site retired the
+unversioned `/api` routes in December 2026; they answer 404 "route could not be
+found" whatever is sent, so that message means a moved path, not a bad token.
 
 Getting in is Cloudflare's doing, not the site's own. Checked against a real
 browser session on 2026-09-16, the cookies it holds are `cf_clearance` and a
@@ -17,6 +19,7 @@ a person, who then pastes what that produced.
 Standalone rather than a template leaf: there is no second site to configure.
 """
 
+import json
 import logging
 from typing import Any, ClassVar
 
@@ -24,7 +27,7 @@ import httpx
 
 from app.sources.base import Candidate, ChapterRef, ChapterUnavailable, PageRef, Source
 from app.sources.mangafire import parse
-from app.sources.mangafire.vrf import canonical, sign
+from app.sources.mangafire.vrf import decrypt, sign, target
 from app.sources.net import CatalogueRow, get_client
 
 logger = logging.getLogger(__name__)
@@ -36,6 +39,8 @@ BASE_URL = parse.BASE_URL
 # long series is several requests however this is set; 200 keeps that to four
 # rather than the seventy-one the default page size would cost.
 CHAPTER_PAGE_SIZE = 200
+
+API = "/api/v2"
 
 # A guard, not a limit anyone should reach: 200 pages is 40 000 chapters. It
 # exists so a site that answers `hasNext` forever cannot hold a job lease until
@@ -69,11 +74,11 @@ class MangaFireSource(Source):
     async def search(self, titles: list[str], *, limit: int = 8) -> list[Candidate]:
         query = titles[0] if titles else ""
         payload = await self._get(
-            "/api/titles", [("keyword", query), ("limit", "50"), ("page", "1")]
+            f"{API}/titles", [("keyword", query), ("limit", "50"), ("page", "1")]
         )
         comics = {
             item.get("url")
-            for item in payload.get("items") or []
+            for item in payload.get("data") or []
             if parse.is_comic(item)
         }
         candidates = parse.parse_titles(payload, titles)
@@ -95,13 +100,12 @@ class MangaFireSource(Source):
         page = 1
         while page <= MAX_CHAPTER_PAGES:
             payload = await self._get(
-                f"/api/titles/{hid}/chapters",
+                f"{API}/titles/{hid}/chapters",
                 [
                     ("language", language),
                     ("limit", str(CHAPTER_PAGE_SIZE)),
                     ("order", "desc"),
                     ("page", str(page)),
-                    ("sort", "number"),
                 ],
             )
             chapters.extend(parse.parse_chapters(payload))
@@ -116,37 +120,35 @@ class MangaFireSource(Source):
 
     async def list_pages(self, chapter_url: str, *, language: str = "en") -> list[PageRef]:
         chapter_id = chapter_url.rstrip("/").rsplit("/", 1)[-1]
-        payload = await self._get(f"/api/chapters/{chapter_id}", [])
+        payload = await self._get(f"{API}/chapters/{chapter_id}", [])
         pages = parse.parse_pages(payload)
         if not pages:
             raise ChapterUnavailable(f"{SITE} listed no pages for chapter {chapter_id}")
         return pages
 
     async def _get(self, path: str, params: list[tuple[str, str]]) -> dict[str, Any]:
-        """One signed request.
+        """One signed request, and its answer decrypted when the site encrypted it.
 
-        The parameters are sent in the order they were signed in - sorted by
-        name - because the site recomputes the signature from the request as it
-        arrives. Sending them in any other order answers `Invalid token`, and
-        the mistake is invisible until a request happens to use parameters that
-        are not already alphabetical.
+        The query is built here and sent as part of the URL, in the order it was
+        signed, because the site recomputes the signature from the bytes it
+        receives. `vrf` goes last and is not itself signed.
         """
-        ordered = sorted(params, key=lambda pair: pair[0])
-        query = [*ordered, ("vrf", sign(canonical(path, params)))]
+        signed = target(path, params)
+        url = f"{signed}{'&' if params else '?'}vrf={sign(signed)}"
 
-        response = await self.client.get(
-            path, params=query, headers={"Accept": "application/json"}
-        )
+        response = await self.client.get(url, headers={"Accept": "application/json"})
         if response.status_code in (401, 403) or _is_invalid_token(response):
             raise ChallengeRequired(
                 f"{SITE} refused the request. In the order worth checking: Cloudflare was not "
                 "cleared, so make sure FlareSolverr is running "
                 "(docker compose --profile flaresolverr up -d) and its URL is set; or the site "
                 "raised its own challenge, which a person clears in a browser before pasting the "
-                "waf_pass cookie into Settings; or it has rotated its signing tables, which needs "
-                "app/sources/mangafire/vrf.py re-ported"
+                "waf_pass cookie into Settings; or it has rotated its signing or response keys, "
+                "which needs app/sources/mangafire/vrf.py re-ported"
             )
         response.raise_for_status()
+        if response.headers.get("x-enc") == "1":
+            return json.loads(decrypt(response.content))
         return response.json()
 
 
