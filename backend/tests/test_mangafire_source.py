@@ -50,10 +50,10 @@ async def test_parameters_are_sent_in_the_order_they_were_signed():
         seen.append(request)
         return httpx.Response(200, json=fixture("mangafire_chapters.json"))
 
-    await _source(handler).list_chapters("https://mangafire.to/title/92kk8-naruto")
+    await _source(handler).list_chapters("https://mangafire.to/title/l33-narutoo")
 
     names = [pair[0] for pair in httpx.QueryParams(seen[0].url.query.decode()).multi_items()]
-    assert names == ["language", "limit", "order", "page", "sort", "vrf"]
+    assert names == ["language", "limit", "order", "page", "vrf"]
 
 
 async def test_every_request_carries_a_signature():
@@ -127,14 +127,14 @@ async def test_the_chapter_list_follows_the_site_paging():
     of a long series, and the download would succeed while the library is short."""
     pages: list[int] = []
     first = fixture("mangafire_chapters.json")
-    last = {"items": first["items"], "meta": {**first["meta"], "hasNext": False}}
+    last = {"data": first["data"], "meta": {**first["meta"], "has_more": False}}
 
     def handler(request: httpx.Request) -> httpx.Response:
         page = int(httpx.QueryParams(request.url.query.decode())["page"])
         pages.append(page)
         return httpx.Response(200, json=first if page < 3 else last)
 
-    chapters = await _source(handler).list_chapters("https://mangafire.to/title/92kk8-naruto")
+    chapters = await _source(handler).list_chapters("https://mangafire.to/title/l33-narutoo")
 
     assert pages == [1, 2, 3]
     assert len(chapters) == 15
@@ -149,22 +149,26 @@ async def test_search_drops_what_is_not_a_comic():
 
     found = await _source(handler).search(["Naruto"])
 
-    assert [c.title for c in found] == ["Naruto", "Naruto"]
+    assert {c.title for c in found} == {
+        "Naruto",
+        "Naruto (Official Colored)",
+        "Naruto: The Seventh Hokage and the Scarlet Spring",
+    }
 
 
 async def test_a_chapter_with_no_pages_is_unavailable():
     def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json={"data": {"pages": []}})
+        return httpx.Response(200, json={"data": {"pages": {"items": []}}})
 
     with pytest.raises(ChapterUnavailable):
-        await _source(handler).list_pages("https://mangafire.to/api/chapters/1326884")
+        await _source(handler).list_pages("https://mangafire.to/api/v2/chapters/17j36r")
 
 
 async def test_pages_come_back_in_order():
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json=fixture("mangafire_pages.json"))
 
-    pages = await _source(handler).list_pages("https://mangafire.to/api/chapters/1326884")
+    pages = await _source(handler).list_pages("https://mangafire.to/api/v2/chapters/17j36r")
 
     assert len(pages) == 23
 
@@ -172,8 +176,8 @@ async def test_pages_come_back_in_order():
 @pytest.mark.parametrize(
     ("url", "hid"),
     [
-        ("https://mangafire.to/title/92kk8-naruto", "92kk8"),
-        ("https://mangafire.to/title/92kk8-naruto/", "92kk8"),
+        ("https://mangafire.to/title/l33-narutoo", "l33"),
+        ("https://mangafire.to/title/l33-narutoo/", "l33"),
         ("/title/l33-narutoo", "l33"),
     ],
 )
@@ -223,3 +227,38 @@ async def test_the_sources_screen_knows_mangafire_is_implemented():
         "disabled_reason": None,
     }
     assert _reason(row) is None
+
+
+async def test_requests_go_to_the_v2_api():
+    """The unversioned `/api` routes answer 404 "route could not be found"
+    whatever is signed. That is how the move to v2 first showed up."""
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json=fixture("mangafire_titles.json"))
+
+    await _source(handler).search(["Naruto"])
+
+    assert seen[0].url.path == "/api/v2/titles"
+
+
+async def test_an_encrypted_answer_is_decrypted_before_it_is_parsed():
+    import os
+    import zlib
+
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    from app.sources.mangafire.vrf import DATA_KEY
+
+    raw = json.dumps(fixture("mangafire_titles.json")).encode()
+    compressor = zlib.compressobj(wbits=-zlib.MAX_WBITS)
+    iv = os.urandom(12)
+    body = iv + AESGCM(DATA_KEY).encrypt(iv, compressor.compress(raw) + compressor.flush(), None)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=body, headers={"x-enc": "1"})
+
+    found = await _source(handler).search(["Naruto"])
+
+    assert found

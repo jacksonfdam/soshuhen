@@ -1,104 +1,161 @@
 {
-  "items": [
+  "data": [
     {
-      "id": 40271,
-      "hid": "92kk8",
-      "slug": "naruto",
+      "id": "l33",
+      "slug": "narutoo",
+      "url": "/title/l33-narutoo",
       "title": "Naruto",
       "type": "manga",
       "status": "finished",
+      "content_rating": "safe",
       "poster": {
-        "small": "https://static.mfcdn.nl/932d/i/b/b2/b295b9556ab5088b504e33bcc0f1d339@100.jpg",
-        "medium": "https://static.mfcdn.nl/932d/i/b/b2/b295b9556ab5088b504e33bcc0f1d339@280.jpg",
-        "large": "https://static.mfcdn.nl/932d/i/b/b2/b295b9556ab5088b504e33bcc0f1d339.jpg"
+        "small": "https://s.mfcdn.nl/images/poster/b/4a/b4a08fca65ac3bcbd0fb8e69350b3d16@100.webp",
+        "medium": "https://s.mfcdn.nl/images/poster/b/4a/b4a08fca65ac3bcbd0fb8e69350b3d16@300.webp",
+        "large": "https://s.mfcdn.nl/images/poster/b/4a/b4a08fca65ac3bcbd0fb8e69350b3d16.webp"
       },
-      "latestChapter": 700,
+      "latest_chapter": 700,
+      "chapter_updated_at": 1710504697,
       "year": 1999,
-      "rank": 18,
-      "chapterUpdatedAt": "3yrs ago",
-      "url": "/title/92kk8-naruto"
+      "rank": 34,
+      "rated_avg": 9.51
     },
     {
-      "id": 50,
-      "hid": "l33",
-      "slug": "narutoo",
-      "title": "Naruto",
-      "type": "manga",
-      "status": "",
+      "id": "021y3",
+      "slug": "naruto-pre-serialization",
+      "url": "/title/021y3-naruto-pre-serialization",
+      "title": "Naruto Pilot",
+      "type": "other",
+      "status": "finished",
+      "content_rating": "safe",
       "poster": {
-        "small": "https://static.mfcdn.nl/6a68/i/5/51/51360d75d5ffa0cc3234dc79d9c36d26@100.jpg",
-        "medium": "https://static.mfcdn.nl/6a68/i/5/51/51360d75d5ffa0cc3234dc79d9c36d26@280.jpg",
-        "large": "https://static.mfcdn.nl/6a68/i/5/51/51360d75d5ffa0cc3234dc79d9c36d26.jpg"
+        "small": "https://s.mfcdn.nl/images/poster/0/b3/0b3e264863f5be3ab1d020e9586262b2@100.webp",
+        "medium": "https://s.mfcdn.nl/images/poster/0/b3/0b3e264863f5be3ab1d020e9586262b2@300.webp",
+        "large": "https://s.mfcdn.nl/images/poster/0/b3/0b3e264863f5be3ab1d020e9586262b2.webp"
       },
-      "latestChapter": 700,
-      "year": 1999,
-      "rank": 159,
-      "chapterUpdatedAt": "1yr ago",
-      "url": "/title/l33-narutoo"
+      "latest_chapter": 0,
+      "chapter_updated_at": 1711551680,
+      "year": 1997,
+      "rank": 0,
+      "rated_avg": 7.5
     },
     {
-      "id": 12504,
-      "hid": "nyxn",
+      "id": "nyxn",
       "slug": "naruto-naruto-alternative-doujinshi",
+      "url": "/title/nyxn-naruto-naruto-alternative-doujinshi",
       "title": "Naruto - Naruto Alternative (Doujinshi)",
       "type": "other",
       "status": "releasing",
+      "content_rating": "suggestive",
       "poster": {
-        "small": "https://static.mfcdn.nl/3c8a/i/e/ef/ef85599cb9f28eda8717c4033d246e2b@100.jpg",
-        "medium": "https://static.mfcdn.nl/3c8a/i/e/ef/ef85599cb9f28eda8717c4033d246e2b@280.jpg",
-        "large": "https://static.mfcdn.nl/3c8a/i/e/ef/ef85599cb9f28eda8717c4033d246e2b.jpg"
+        "small": "https://s.mfcdn.nl/images/poster/4/cb/4cbeec0b63bf0ffc6415d31d566ecbd8@100.webp",
+        "medium": "https://s.mfcdn.nl/images/poster/4/cb/4cbeec0b63bf0ffc6415d31d566ecbd8@300.webp",
+        "large": "https://s.mfcdn.nl/images/poster/4/cb/4cbeec0b63bf0ffc6415d31d566ecbd8.webp"
       },
-      "latestChapter": 3,
+      "latest_chapter": 3,
+      "chapter_updated_at": 1711342851,
       "year": null,
       "rank": 0,
-      "chapterUpdatedAt": "2yrs ago",
-      "url": "/title/nyxn-naruto-naruto-alternative-doujinshi"
+      "rated_avg": 6.75
     },
     {
-      "id": 83302,
-      "hid": "lnpmz",
+      "id": "lnpmz",
       "slug": "uzumaki",
+      "url": "/title/lnpmz-uzumaki",
       "title": "Uzumaki",
       "type": "other",
       "status": "releasing",
+      "content_rating": "safe",
       "poster": {
-        "small": "https://static.mfcdn.nl/e6c7/i/c/82/ec990ea58367376f6461a57d82c1feb7@100.jpg",
-        "medium": "https://static.mfcdn.nl/e6c7/i/c/82/ec990ea58367376f6461a57d82c1feb7@280.jpg",
-        "large": "https://static.mfcdn.nl/e6c7/i/c/82/ec990ea58367376f6461a57d82c1feb7.jpg"
+        "small": "https://s.mfcdn.nl/images/poster/6/fc/6fc20f3d4a119b13a054a4e7bd54b91c@100.webp",
+        "medium": "https://s.mfcdn.nl/images/poster/6/fc/6fc20f3d4a119b13a054a4e7bd54b91c@300.webp",
+        "large": "https://s.mfcdn.nl/images/poster/6/fc/6fc20f3d4a119b13a054a4e7bd54b91c.webp"
       },
-      "latestChapter": 5,
+      "latest_chapter": 5,
+      "chapter_updated_at": 1783487945,
       "year": 2023,
       "rank": 0,
-      "chapterUpdatedAt": "2mos ago",
-      "url": "/title/lnpmz-uzumaki"
+      "rated_avg": null
     },
     {
-      "id": 43175,
-      "hid": "mvq0x",
+      "id": "mvq0x",
       "slug": "dragon-ball-shippudenn",
+      "url": "/title/mvq0x-dragon-ball-shippudenn",
       "title": "Dragon Ball Shippuden",
       "type": "other",
       "status": "releasing",
+      "content_rating": "suggestive",
       "poster": {
-        "small": "https://static.mfcdn.nl/40bd/i/1/11/1192498a3189d513e2b63137886422c9@100.jpg",
-        "medium": "https://static.mfcdn.nl/40bd/i/1/11/1192498a3189d513e2b63137886422c9@280.jpg",
-        "large": "https://static.mfcdn.nl/40bd/i/1/11/1192498a3189d513e2b63137886422c9.jpg"
+        "small": "https://s.mfcdn.nl/images/poster/c/2a/c2a5ab6bff6e68c5843a427384baec58@100.webp",
+        "medium": "https://s.mfcdn.nl/images/poster/c/2a/c2a5ab6bff6e68c5843a427384baec58@300.webp",
+        "large": "https://s.mfcdn.nl/images/poster/c/2a/c2a5ab6bff6e68c5843a427384baec58.webp"
       },
-      "latestChapter": 14,
+      "latest_chapter": 14,
+      "chapter_updated_at": 1700508695,
       "year": null,
       "rank": 0,
-      "chapterUpdatedAt": "2yrs ago",
-      "url": "/title/mvq0x-dragon-ball-shippudenn"
+      "rated_avg": 10
+    },
+    {
+      "id": "kwy39",
+      "slug": "naruto-gaiden-nanadaime-hokage-to-akairo-no-hanatsuzuki",
+      "url": "/title/kwy39-naruto-gaiden-nanadaime-hokage-to-akairo-no-hanatsuzuki",
+      "title": "Naruto: The Seventh Hokage and the Scarlet Spring",
+      "type": "manga",
+      "status": "finished",
+      "content_rating": "safe",
+      "poster": {
+        "small": "https://s.mfcdn.nl/images/poster/5/69/569b82543264c9b8c275fa2e4898cc56@100.webp",
+        "medium": "https://s.mfcdn.nl/images/poster/5/69/569b82543264c9b8c275fa2e4898cc56@300.webp",
+        "large": "https://s.mfcdn.nl/images/poster/5/69/569b82543264c9b8c275fa2e4898cc56.webp"
+      },
+      "latest_chapter": 700.1,
+      "chapter_updated_at": 1783305305,
+      "year": 2015,
+      "rank": 8237,
+      "rated_avg": 7.33
+    },
+    {
+      "id": "o44j4",
+      "slug": "naruto-dj-the-last-naruto-the-movie",
+      "url": "/title/o44j4-naruto-dj-the-last-naruto-the-movie",
+      "title": "Naruto dj - The Last - Naruto the Movie",
+      "type": "other",
+      "status": "releasing",
+      "content_rating": "safe",
+      "poster": {
+        "small": "https://s.mfcdn.nl/images/poster/c/81/c818c1c4201759f41ed6457b37622adb@100.webp",
+        "medium": "https://s.mfcdn.nl/images/poster/c/81/c818c1c4201759f41ed6457b37622adb@300.webp",
+        "large": "https://s.mfcdn.nl/images/poster/c/81/c818c1c4201759f41ed6457b37622adb.webp"
+      },
+      "latest_chapter": 1,
+      "chapter_updated_at": 1783487269,
+      "year": null,
+      "rank": 0,
+      "rated_avg": null
+    },
+    {
+      "id": "r465m",
+      "slug": "naruto-official-colored",
+      "url": "/title/r465m-naruto-official-colored",
+      "title": "Naruto (Official Colored)",
+      "type": "manga",
+      "status": "finished",
+      "content_rating": "safe",
+      "poster": {
+        "small": "https://s.mfcdn.nl/images/poster/d/fb/dfb1e141fc3468a540655468959b56e3@100.webp",
+        "medium": "https://s.mfcdn.nl/images/poster/d/fb/dfb1e141fc3468a540655468959b56e3@300.webp",
+        "large": "https://s.mfcdn.nl/images/poster/d/fb/dfb1e141fc3468a540655468959b56e3.webp"
+      },
+      "latest_chapter": 700,
+      "chapter_updated_at": 1797379529,
+      "year": 2012,
+      "rank": 5967,
+      "rated_avg": null
     }
   ],
   "meta": {
-    "total": 154,
-    "perPage": 5,
     "page": 1,
-    "lastPage": 31,
-    "from": 1,
-    "to": 5,
-    "hasNext": true,
-    "hasPrev": false
+    "limit": 50,
+    "has_more": true
   }
 }
