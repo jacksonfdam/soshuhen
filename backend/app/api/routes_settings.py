@@ -40,6 +40,7 @@ EDITABLE = {
     settings_store.READING_MINUTES_PER_CHAPTER,
     settings_store.KOMGA_PUBLIC_URL,
     settings_store.MANGAFIRE_WAF_PASS,
+    settings_store.COMIX_WAF_PASS,
 }
 
 # Settings whose value becomes the start of a link the interface renders.
@@ -59,7 +60,9 @@ FETCHABLE_SCHEMES = frozenset({"http", "https"})
 
 # Settings a source is built from (app/sources/registry.py). Changing one means
 # rebuilding the registry, here and in both workers.
-SOURCE_SETTINGS = frozenset({settings_store.MANGAFIRE_WAF_PASS})
+SOURCE_SETTINGS = frozenset(
+    {settings_store.MANGAFIRE_WAF_PASS, settings_store.COMIX_WAF_PASS}
+)
 
 
 def _validate(key: str, value: str) -> None:

@@ -401,8 +401,9 @@ A row that cannot be switched on says why, and the three reasons mean different 
 | *no implementation for this site* | A site written by hand rather than generated, whose code is not in this build. |
 
 Two sources need something from you beyond a switch. A site behind Cloudflare needs FlareSolverr
-running, and MangaFire additionally raises a challenge only a person can clear — see
-[configuration](configuration.md).
+running, and MangaFire and Comix additionally raise a challenge only a person can clear, now and then — see
+[configuration](configuration.md). Comix is off until you enable it, and it reads a signing key out of
+the site's own script on first use, so its first request after a restart is slower.
 
 ![The source list in Settings, narrowed to one language](images/settings-sources.webp)
 

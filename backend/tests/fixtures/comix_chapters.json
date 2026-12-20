@@ -1,0 +1,74 @@
+{
+ "status": "ok",
+ "result": {
+  "items": [
+   {
+    "id": 12014591,
+    "mangaId": 147920,
+    "number": 100,
+    "volume": 0,
+    "isVolumeRelease": false,
+    "name": "",
+    "language": "en",
+    "isOfficial": false,
+    "votes": 0,
+    "createdAtFormatted": "6d ago",
+    "groupId": 9388,
+    "group": {
+     "id": 9388,
+     "name": "KaynScan"
+    },
+    "creator": null,
+    "url": "/title/l0vq2-solo-resurrection/12014591-chapter-100"
+   },
+   {
+    "id": 12014583,
+    "mangaId": 147920,
+    "number": 99,
+    "volume": 0,
+    "isVolumeRelease": false,
+    "name": "",
+    "language": "en",
+    "isOfficial": false,
+    "votes": 0,
+    "createdAtFormatted": "6d ago",
+    "groupId": 9388,
+    "group": {
+     "id": 9388,
+     "name": "KaynScan"
+    },
+    "creator": null,
+    "url": "/title/l0vq2-solo-resurrection/12014583-chapter-99"
+   },
+   {
+    "id": 12014576,
+    "mangaId": 147920,
+    "number": 98,
+    "volume": 0,
+    "isVolumeRelease": false,
+    "name": "",
+    "language": "en",
+    "isOfficial": false,
+    "votes": 0,
+    "createdAtFormatted": "6d ago",
+    "groupId": 9388,
+    "group": {
+     "id": 9388,
+     "name": "KaynScan"
+    },
+    "creator": null,
+    "url": "/title/l0vq2-solo-resurrection/12014576-chapter-98"
+   }
+  ],
+  "meta": {
+   "total": 100,
+   "perPage": 100,
+   "page": 1,
+   "lastPage": 1,
+   "from": 1,
+   "to": 100,
+   "hasNext": false,
+   "hasPrev": false
+  }
+ }
+}

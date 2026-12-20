@@ -22,6 +22,7 @@ from app.db import get_sessionmaker
 from app.sources.asurascans import AsuraScansSource
 from app.sources.base import RegisteredSource, SiteSource, Source, install_registry
 from app.sources.comick import SITES, ComickSource
+from app.sources.comix.source import ComixSource
 from app.sources.empirenovel import EmpireNovelSource
 from app.sources.gadgetizedpanda import GadgetizedPandaSource
 from app.sources.jnovel_auth import JncSession, TokenKeeper
@@ -141,7 +142,7 @@ def native_keys() -> frozenset[str]:
 
 # Native sites built per reload rather than at import, because they need
 # something only the database holds.
-CONFIGURED_NATIVES = frozenset({"mangafire", "jnovelclub"})
+CONFIGURED_NATIVES = frozenset({"mangafire", "comix", "jnovelclub"})
 
 
 async def _configured_natives(session: AsyncSession) -> dict[str, Source]:
@@ -154,7 +155,12 @@ async def _configured_natives(session: AsyncSession) -> dict[str, Source]:
     reloads every process, so nothing has to be toggled or restarted.
     """
     waf_pass = await settings_store.get(session, settings_store.MANGAFIRE_WAF_PASS)
-    return {"mangafire": MangaFireSource(waf_pass=waf_pass), "jnovelclub": build_jnovelclub()}
+    comix_waf_pass = await settings_store.get(session, settings_store.COMIX_WAF_PASS)
+    return {
+        "mangafire": MangaFireSource(waf_pass=waf_pass),
+        "comix": ComixSource(waf_pass=comix_waf_pass),
+        "jnovelclub": build_jnovelclub(),
+    }
 
 
 def build_jnovelclub() -> JNovelClubSource:

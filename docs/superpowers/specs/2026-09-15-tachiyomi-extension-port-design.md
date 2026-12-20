@@ -80,7 +80,7 @@ Checked against upstream on 2026-09-15:
 | orion-scans.com | `src/en/orionscans` | `iken` template |
 | mgeko.cc | `src/en/mangarawclub` | standalone, ~15 KB |
 | asurascans.com | `src/en/asurascans` | standalone, JSON, ~26 KB |
-| comix.to | `src/en/comix` | standalone, ~84 KB, scrambled images |
+| comix.li (formerly comix.to) | `src/en/comix` | standalone, ~84 KB, signed requests and encrypted answers |
 | mangaplaza.com | none | licensed subscription platform |
 
 So v1 ports two templates and two standalone sites:
@@ -90,11 +90,10 @@ So v1 ports two templates and two standalone sites:
   generator reports how many others do — that number is measured when it runs, not guessed here.
 - MangaGeko and Asura Scans by hand, one module each.
 
-**Comix is deferred to its own round.** It ships a cipher and a descrambler because the site
-scrambles its page images, and it declares its base URL as a block rather than a constant, so the
-catalogue row needs more than one host. At roughly four times the size of any other port here it
-would dominate the round, and its failure mode is the bad one: pages that decode to garbage rather
-than a request that errors. It gets its own issue and its own fixtures.
+**Comix was deferred to its own round, and has since been ported by hand** (see
+`2026-12-20-comix-source-design.md`). It does not scramble images, as this section first said: the
+site signs its API requests with a key its own script builds, and encrypts some answers. Its page
+image URLs are plain. It moved from comix.to to comix.li, and answers on two further mirrors.
 
 **MangaPlaza is out.** No extension exists upstream, and it is a licensed subscription service
 rather than a scan site. Nothing in this design reaches it.
@@ -302,7 +301,7 @@ last, because it has nothing to show until the catalogue exists.
 
 ## Out of scope
 
-Comix, deferred to its own round for the reasons given above. The madara, madaralegacy, zeistmanga,
+Comix, which has its own design. The madara, madaralegacy, zeistmanga,
 comiciviewer and keyoapp templates, whose issues stay open. The remaining templates and standalone
 extensions beyond those. Each is the same shape of work as `mangathemesia` and can be added one at a
 time once it proves the pattern.
