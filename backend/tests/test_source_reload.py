@@ -72,6 +72,7 @@ async def site():
             {
                 "keys": [
                     settings_store.MANGAFIRE_WAF_PASS,
+                    settings_store.COMIX_WAF_PASS,
                     settings_store.READING_MINUTES_PER_CHAPTER,
                 ]
             },
@@ -110,6 +111,15 @@ async def test_toggling_a_source_tells_the_workers(client, heard):
 async def test_changing_the_mangafire_cookie_tells_the_workers(client, heard):
     response = await client.put(
         "/api/settings", json={"values": {settings_store.MANGAFIRE_WAF_PASS: "pasted"}}
+    )
+
+    assert response.status_code == 200
+    await asyncio.wait_for(heard.get(), WAIT_SECONDS)
+
+
+async def test_changing_the_comix_cookie_tells_the_workers(client, heard):
+    response = await client.put(
+        "/api/settings", json={"values": {settings_store.COMIX_WAF_PASS: "pasted"}}
     )
 
     assert response.status_code == 200

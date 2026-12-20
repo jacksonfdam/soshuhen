@@ -31,6 +31,7 @@ COMICK_ENABLED = "comick_enabled"
 READING_MINUTES_PER_CHAPTER = "reading_minutes_per_chapter"
 KOMGA_PUBLIC_URL = "komga_public_url"
 MANGAFIRE_WAF_PASS = "mangafire_waf_pass"
+COMIX_WAF_PASS = "comix_waf_pass"
 # The J-Novel Club token saved by the Settings sign-in, and when it lapses.
 # Deliberately absent from all_settings(): the token is a credential, and
 # GET /api/settings sends everything it lists to the browser.
@@ -86,6 +87,9 @@ class Defaults:
     # challenge that is solved in a browser by a human; the cookie that solving
     # it produces is what this holds. Nothing here solves the challenge.
     mangafire_waf_pass: str = ""
+    # Same reason as above: Comix raises a Turnstile check that only a person can
+    # clear, and the cookie that produces is what this holds.
+    comix_waf_pass: str = ""
     # Right to left because most of what this library holds is manga; a
     # webtoon is one tap away and remembered per series after that.
     reader_default_mode: str = "paged_rtl"
@@ -141,6 +145,8 @@ def _fallback(key: str) -> str:
             return DEFAULTS.komga_public_url
         case k if k == MANGAFIRE_WAF_PASS:
             return DEFAULTS.mangafire_waf_pass
+        case k if k == COMIX_WAF_PASS:
+            return DEFAULTS.comix_waf_pass
         case k if k == READER_DEFAULT_MODE:
             return DEFAULTS.reader_default_mode
         case k if k == READER_DEFAULT_SCALE:
@@ -220,6 +226,7 @@ async def all_settings(session: AsyncSession) -> dict[str, str]:
         READING_MINUTES_PER_CHAPTER,
         KOMGA_PUBLIC_URL,
         MANGAFIRE_WAF_PASS,
+        COMIX_WAF_PASS,
     ]
     return {key: stored.get(key, _fallback(key)) for key in keys}
 
