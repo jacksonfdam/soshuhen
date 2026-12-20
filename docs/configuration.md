@@ -73,6 +73,7 @@ These live in the database and are edited in Settings, because they change witho
 |---|---|
 | Komga address | Where Komga answers **in a browser**, used to link a chapter into its reader. Not the address the worker uses — that one names a container and means nothing outside the compose network. Empty by default, and the series screen offers no reader links while it is. |
 | MangaFire `waf_pass` | Usually unnecessary. The site sits behind Cloudflare, which FlareSolverr clears on its own. Fill this in only if the site raises its own challenge, which a person clears in a browser before copying the cookie here. |
+| Comix `waf_pass` | Usually unnecessary. Comix raises a check of its own now and then, which a person clears in a browser on comix.li before copying the cookie here. A search or download that stops with a message saying Comix raised its own check is the sign. With the cookie set, chapter lists are fetched without the pause the source otherwise leaves between pages. |
 | Sources | Which of the catalogued sites are searched. See [features](features.md#settings). |
 
 ### Komga
@@ -310,7 +311,7 @@ What that is worth to someone who finds it:
 | `POST /api/series/{id}/download` | Queues downloads |
 | `DELETE /api/auth/{provider}` | Disconnects a list and discards its stored token |
 | `PUT /api/settings` | Rewrites the schedules, concurrency and service addresses |
-| `GET /api/settings` | Returns every stored value, including `mangafire_waf_pass` |
+| `GET /api/settings` | Returns every stored value, including `mangafire_waf_pass` and `comix_waf_pass` |
 
 The list writes are what make this more than a homelab annoyance: this is the one component holding
 write credentials for three external accounts, and it will spend them for whoever asks.
