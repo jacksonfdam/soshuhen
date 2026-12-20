@@ -17,9 +17,18 @@ from app.sources.comix.source import (
     ChallengeRequired,
     ComixSource,
 )
-from app.sources.net import CatalogueRow, SiteClient
+from app.sources.net import CatalogueRow, SiteClient, _buckets
 
 pytestmark = pytest.mark.asyncio
+
+
+@pytest.fixture(autouse=True)
+def fresh_rate_bucket():
+    """The bucket belongs to whichever client reached the host first in this
+    process, and the registry builds a real one on reload."""
+    _buckets.pop("comix.li", None)
+    yield
+    _buckets.pop("comix.li", None)
 
 FIXTURES = Path(__file__).parent / "fixtures"
 MASK = bytes((i * 5 + 1) % 256 for i in range(1024))
@@ -55,6 +64,13 @@ class FakeKeys:
         self.builds.append(build_id)
 
 
+class NoPacer:
+    """Chapter pacing has its own tests; here it would only add real sleeps."""
+
+    async def wait(self) -> None:
+        return None
+
+
 def _source(handler, *, waf_pass: str = "", sleeps: list[float] | None = None):
     row = CatalogueRow(
         key="comix-test",
@@ -68,7 +84,7 @@ def _source(handler, *, waf_pass: str = "", sleeps: list[float] | None = None):
         if sleeps is not None:
             sleeps.append(seconds)
 
-    return ComixSource(client=client, waf_pass=waf_pass, keys=keys, sleep=sleep), keys
+    return ComixSource(client=client, waf_pass=waf_pass, keys=keys, sleep=sleep, pacer=NoPacer()), keys
 
 
 def _plain(payload: dict, **headers) -> httpx.Response:

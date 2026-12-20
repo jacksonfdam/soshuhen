@@ -27,6 +27,7 @@ from app.sources.base import Candidate, ChapterRef, ChapterUnavailable, PageRef,
 from app.sources.comix import parse
 from app.sources.comix.crypt import decrypt
 from app.sources.comix.keys import KeyStore
+from app.sources.comix.pacing import RequestPacer
 from app.sources.comix.sign import sign
 from app.sources.net import CatalogueRow, SiteClient, get_client
 
@@ -36,6 +37,8 @@ SITE = parse.SITE
 BASE_URL = parse.BASE_URL
 MIRRORS = ("https://comix.li", "https://comix.ws", "https://comix.st")
 
+RATE_LIMIT = {"permits": 2, "period_seconds": 1}
+
 API = "/api/v1"
 SEARCH_PAGE_SIZE = 28
 CHAPTER_PAGE_SIZE = 100
@@ -44,6 +47,10 @@ CHAPTER_PAGE_SIZE = 100
 # exists so a site that never reports its last page cannot hold a job lease
 # until it expires.
 MAX_CHAPTER_PAGES = 200
+
+# Shared by every instance: the registry rebuilds the source on each reload, and a
+# fresh pacer per rebuild would forget the gap it was in the middle of.
+_CHAPTER_PACER = RequestPacer()
 
 ENCRYPTED_BODY_VERSION = "3"
 KEY_REFUSALS = frozenset({"key_retired", "invalid_token"})
@@ -69,9 +76,17 @@ class ComixSource(Source):
         waf_pass: str = "",
         keys: KeyStore | None = None,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+        pacer: RequestPacer | None = None,
     ) -> None:
-        self.client = client or get_client(CatalogueRow(key=SITE, base_url=BASE_URL))
+        # The registry builds this without its catalogue row, so the limit is
+        # stated here as well as in migration 0034; left out, the client falls
+        # back to the default and the first one built for the host owns its bucket.
+        self.client = client or get_client(
+            CatalogueRow(key=SITE, base_url=BASE_URL, rate_limit=RATE_LIMIT)
+        )
         self._sleep = sleep
+        self._waf_pass = waf_pass
+        self._pacer = pacer or _CHAPTER_PACER
         if waf_pass:
             self.client.set_cookie("waf_pass", waf_pass)
         self._keys = keys or KeyStore(self._fetch_text, lambda: BASE_URL)
@@ -91,6 +106,8 @@ class ComixSource(Source):
         referer = f"{BASE_URL}/title/{title}"
         chapters: list[ChapterRef] = []
         for page in range(1, MAX_CHAPTER_PAGES + 1):
+            if not self._waf_pass:
+                await self._pacer.wait()
             payload = await self._get(
                 f"{API}/manga/{title}/chapters",
                 [
