@@ -80,7 +80,7 @@ Checked against upstream on 2026-09-15:
 | orion-scans.com | `src/en/orionscans` | `iken` template |
 | mgeko.cc | `src/en/mangarawclub` | standalone, ~15 KB |
 | asurascans.com | `src/en/asurascans` | standalone, JSON, ~26 KB |
-| comix.to | `src/en/comix` | standalone, ~84 KB, scrambled images |
+| comix.li (formerly comix.to) | `src/en/comix` | standalone, ~84 KB, scrambled images |
 | mangaplaza.com | none | licensed subscription platform |
 
 So v1 ports two templates and two standalone sites:
