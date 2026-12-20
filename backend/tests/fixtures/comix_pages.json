@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "result": {
+  "id": 12014591,
+  "mangaId": 147920,
+  "number": 100,
+  "volume": 0,
+  "isVolumeRelease": false,
+  "name": "",
+  "language": "en",
+  "isOfficial": false,
+  "votes": 0,
+  "createdAtFormatted": "6d ago",
+  "groupId": 9388,
+  "group": {
+   "id": 9388,
+   "name": "KaynScan"
+  },
+  "creator": null,
+  "url": "/title/l0vq2-solo-resurrection/12014591-chapter-100",
+  "pages": {
+   "alt": [
+    "quietpath68.site",
+    "truepath77.site",
+    "deepthought85.site",
+    "calmpath65.site",
+    "pureheart42.site"
+   ],
+   "alt2": "kkplayer.wtf",
+   "alt_node": "rxn",
+   "items": [
+    {
+     "width": 1600,
+     "height": 900,
+     "url": "https://1xx.lifeinpixels.site/hi/bEqPbYfoPT0Gmk3lZ0qfrBpI3r0Bau6i3R0VvqLI6y4AjS5FIHyE"
+    },
+    {
+     "width": 800,
+     "height": 1504,
+     "url": "https://1xx.mydailystories.site/hi/bEqPbYfoPT0Gmk3lZ0qfrBpI3r0Bau6i3R0VvqLI6y4AgS5FIHyE"
+    },
+    {
+     "width": 800,
+     "height": 1504,
+     "url": "https://1xx.softstyleboutique.site/hi/bEqPbYfoPT0Gmk3lZ0qfrBpI3r0Bau6i3R0VvqLI6y4AhS5FIHyE"
+    }
+   ]
+  },
+  "prev": {
+   "id": 12014583,
+   "number": 99,
+   "volume": 0,
+   "isVolumeRelease": false,
+   "url": "/title/l0vq2-solo-resurrection/12014583-chapter-99"
+  },
+  "next": null,
+  "prevAny": {
+   "id": 12014583,
+   "number": 99,
+   "volume": 0,
+   "isVolumeRelease": false,
+   "url": "/title/l0vq2-solo-resurrection/12014583-chapter-99"
+  },
+  "nextAny": null
+ }
+}

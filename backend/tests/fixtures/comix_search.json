@@ -1,0 +1,145 @@
+{
+ "status": "ok",
+ "result": {
+  "items": [
+   {
+    "id": 147920,
+    "hid": "l0vq2",
+    "title": "Solo Resurrection",
+    "altTitles": [
+     "나 혼자 부활한다",
+     "Solo Resurrection"
+    ],
+    "type": "other",
+    "status": "finished",
+    "originalLanguage": "",
+    "poster": {
+     "medium": "/images/covers/b6/ec/b6ecb05d6d99ff4e10ccdf3706a2ec3abf9f96b9@280.jpg",
+     "large": "/images/covers/b6/ec/b6ecb05d6d99ff4e10ccdf3706a2ec3abf9f96b9.jpg"
+    },
+    "latestChapter": 100,
+    "finalChapter": 344,
+    "finalVolume": 0,
+    "latestVolume": 0,
+    "hasChapters": true,
+    "chapterUpdatedAtFormatted": "6d ago",
+    "createdAtFormatted": "6d ago",
+    "updatedAtFormatted": "6d ago",
+    "startDate": "Jan 01, 2019",
+    "endDate": "?",
+    "year": 2019,
+    "rank": 9284,
+    "followsTotal": 135,
+    "ratedAvg": 4,
+    "ratedScore": 8.71,
+    "ratedCount": 2,
+    "contentRating": "safe",
+    "links": {
+     "al": null,
+     "mal": null,
+     "mu": null,
+     "md": null,
+     "mb": "https://mangabaka.org/505910"
+    },
+    "url": "/title/l0vq2-solo-resurrection",
+    "uploadUrl": "/user/upload/l0vq2",
+    "editUrl": "/user/manga/l0vq2/edit"
+   },
+   {
+    "id": 123003,
+    "hid": "gm2lx",
+    "title": "Solo Swordmaster",
+    "altTitles": [
+     "I'm the Only Sword Master",
+     "나 혼자 소드 마스터",
+     "The Lone Sword Master",
+     "SSM"
+    ],
+    "type": "manhwa",
+    "status": "releasing",
+    "originalLanguage": "",
+    "poster": {
+     "medium": "/images/covers/07/24/0724720431084bd4ad626e0fb443011cea881eb7@280.jpg",
+     "large": "/images/covers/07/24/0724720431084bd4ad626e0fb443011cea881eb7.jpg"
+    },
+    "latestChapter": 31,
+    "finalChapter": 0,
+    "finalVolume": 0,
+    "latestVolume": 0,
+    "hasChapters": true,
+    "chapterUpdatedAtFormatted": "4d ago",
+    "createdAtFormatted": "2mos ago",
+    "updatedAtFormatted": "2h ago",
+    "startDate": "2026",
+    "endDate": "?",
+    "year": 2026,
+    "rank": 1913,
+    "followsTotal": 12456,
+    "ratedAvg": 6.8,
+    "ratedScore": 8.15,
+    "ratedCount": 422,
+    "contentRating": "safe",
+    "links": {
+     "al": "https://anilist.co/manga/217593",
+     "mal": "https://myanimelist.net/manga/196853",
+     "mu": "https://www.mangaupdates.com/series/rzmqjxr",
+     "md": null,
+     "mb": "https://mangabaka.org/605454"
+    },
+    "url": "/title/gm2lx-solo-swordmaster",
+    "uploadUrl": "/user/upload/gm2lx",
+    "editUrl": "/user/manga/gm2lx/edit"
+   },
+   {
+    "id": 112252,
+    "hid": "j6jzd",
+    "title": "¡Solo DPS!",
+    "altTitles": [],
+    "type": "other",
+    "status": "finished",
+    "originalLanguage": "",
+    "poster": {
+     "medium": "/images/covers/a6/4c/a64c1dfa64f07b6a18a855095fdd0768b903ab9a@280.jpg",
+     "large": "/images/covers/a6/4c/a64c1dfa64f07b6a18a855095fdd0768b903ab9a.jpg"
+    },
+    "latestChapter": 30,
+    "finalChapter": 0,
+    "finalVolume": 0,
+    "latestVolume": 0,
+    "hasChapters": true,
+    "chapterUpdatedAtFormatted": "10mos ago",
+    "createdAtFormatted": "10mos ago",
+    "updatedAtFormatted": "1mo ago",
+    "startDate": "?",
+    "endDate": "?",
+    "year": null,
+    "rank": 0,
+    "followsTotal": 18,
+    "ratedAvg": 3.5,
+    "ratedScore": 8.71,
+    "ratedCount": 2,
+    "contentRating": "safe",
+    "links": {
+     "al": null,
+     "mal": null,
+     "mu": null,
+     "md": null,
+     "mb": null
+    },
+    "url": "/title/j6jzd-solo-dps",
+    "uploadUrl": "/user/upload/j6jzd",
+    "editUrl": "/user/manga/j6jzd/edit"
+   }
+  ],
+  "meta": {
+   "total": 725,
+   "perPage": 28,
+   "page": 1,
+   "lastPage": 26,
+   "from": 1,
+   "to": 28,
+   "hasNext": true,
+   "hasPrev": false
+  }
+ }
+}

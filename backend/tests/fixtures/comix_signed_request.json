@@ -1,0 +1,20 @@
+{
+ "kid": "s3e",
+ "path": "/api/v1/manga",
+ "params": [
+  [
+   "keyword",
+   "solo"
+  ],
+  [
+   "limit",
+   "28"
+  ],
+  [
+   "page",
+   "1"
+  ]
+ ],
+ "signature": "s3e~E4HjhN41W2NlZkUZ",
+ "key_material_sha256": "5beb1dc748b3283f17ab4f0f6f1499f65102e1f97e14e6183fcb5612298a5c2b"
+}
