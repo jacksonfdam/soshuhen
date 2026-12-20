@@ -3,7 +3,17 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /srv
 
 COPY pyproject.toml ./
-RUN pip install --no-cache-dir -e . && pip install --no-cache-dir alembic
+# quickjs ships wheels for x86-64 Linux only. On arm64 (Docker on Apple silicon)
+# pip builds it from source, which the slim image cannot do, so the first attempt
+# is the whole install where a wheel exists and the fallback adds a compiler,
+# builds, and takes it out again.
+RUN (pip install --no-cache-dir -e . \
+    || (apt-get update \
+        && apt-get install -y --no-install-recommends gcc libc6-dev \
+        && pip install --no-cache-dir -e . \
+        && apt-get purge -y --auto-remove gcc libc6-dev \
+        && rm -rf /var/lib/apt/lists/*)) \
+    && pip install --no-cache-dir alembic
 
 COPY alembic.ini ./
 COPY alembic ./alembic
