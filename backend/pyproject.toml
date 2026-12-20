@@ -25,6 +25,9 @@ dependencies = [
     "cryptography>=43",
     # FastAPI's form parser, for the import screen's file upload. Apache-2.0.
     "python-multipart>=0.0.20",
+    # Runs a source site's own script to read the signing key it builds at load
+    # time. The host has no Node and a browser would be far heavier. MIT.
+    "quickjs>=1.19",
 ]
 
 [project.optional-dependencies]
