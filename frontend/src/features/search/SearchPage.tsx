@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { api, type SourceResult, type SourceSearch } from '../../lib/api'
 import { externalBase } from '../../lib/externalUrl'
@@ -48,7 +48,7 @@ export function SearchPage() {
       <header className="flex flex-col gap-space-xs">
         <h1 className="text-headline-lg text-on-surface">Search sources</h1>
         <p className="text-body-md text-on-surface-variant">
-          Every enabled source, asked at once. Nothing is added or downloaded from here.
+          Every enabled source, asked at once. Adding a result to the library maps it to its source and finds its chapters; nothing is downloaded until you ask.
         </p>
       </header>
 
@@ -187,17 +187,54 @@ function ResultRow({ result }: { result: SourceResult }) {
   )
 
   const row =
-    'flex items-center gap-space-sm rounded-lg bg-surface-container-low p-space-xs pr-space-md transition-colors hover:bg-surface-container-high'
+    'flex min-w-0 flex-1 items-center gap-space-sm rounded-lg p-space-xs pr-space-md'
 
-  return result.series_id !== null ? (
-    <Link to={`/series/${result.series_id}`} className={row}>
-      {body}
-    </Link>
-  ) : (
-    // Guarded like any address that came from outside: a source's parser hands
-    // back whatever href the page held.
-    <a href={externalBase(result.source_url) || undefined} target="_blank" rel="noreferrer" className={row}>
-      {body}
-    </a>
+  const inLibrary = result.series_id !== null
+  const navigate = useNavigate()
+  const [adding, setAdding] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
+
+  async function add() {
+    setAdding(true)
+    setFailure(null)
+    try {
+      const added = await api.addFromSource({
+        source_url: result.source_url,
+        title: result.title,
+        cover_url: result.cover_url,
+      })
+      navigate(`/series/${added.series_id}`)
+    } catch (caught) {
+      setFailure(caught instanceof Error ? caught.message : 'Could not add it')
+      setAdding(false)
+    }
+  }
+
+  return (
+    <div className="flex flex-col rounded-lg bg-surface-container-low transition-colors hover:bg-surface-container-high">
+      <div className="flex items-center gap-space-sm pr-space-sm">
+        {inLibrary ? (
+          <Link to={`/series/${result.series_id}`} className={row}>
+            {body}
+          </Link>
+        ) : (
+          // Guarded like any address that came from outside: a source's parser
+          // hands back whatever href the page held.
+          <a href={externalBase(result.source_url) || undefined} target="_blank" rel="noreferrer" className={row}>
+            {body}
+          </a>
+        )}
+        {!inLibrary && (
+          <Button size="sm" variant="primary" icon="add" disabled={adding} onClick={add}>
+            {adding ? 'Adding…' : 'Add to library'}
+          </Button>
+        )}
+      </div>
+      {failure && (
+        <p role="alert" className="px-space-md pb-space-xs text-body-sm text-error">
+          {failure}
+        </p>
+      )}
+    </div>
   )
 }
