@@ -1,5 +1,8 @@
 """Comix is built by the registry from a catalogue row and a stored cookie."""
 
+import importlib.util
+from pathlib import Path
+
 import pytest
 from sqlalchemy import text
 
@@ -9,6 +12,21 @@ from app.sources import registry
 from app.sources.comix.source import ComixSource
 
 pytestmark = pytest.mark.asyncio
+
+MIGRATION = Path(__file__).resolve().parents[1] / "alembic" / "versions" / "0034_comix_site.py"
+
+
+async def _seed_catalogue_row() -> None:
+    """Replay 0034's own statement: test_catalogue_repo truncates site_catalogue,
+    so the row the session-wide migration made is gone by the time this module
+    runs in the full suite - green alone, red together."""
+    spec = importlib.util.spec_from_file_location("comix_0034", MIGRATION)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    async with get_sessionmaker()() as session:
+        await session.execute(text("delete from source_pref where key = 'comix'"))
+        await session.execute(module.CATALOGUE)
+        await session.commit()
 
 
 @pytest.fixture(autouse=True)
@@ -26,6 +44,7 @@ async def test_comix_is_a_native_site_this_deployment_can_run():
 
 
 async def test_the_catalogue_row_is_seeded_but_not_enabled():
+    await _seed_catalogue_row()
     async with get_sessionmaker()() as session:
         row = (
             await session.execute(
