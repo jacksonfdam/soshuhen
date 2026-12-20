@@ -1386,6 +1386,11 @@ export const api = {
   updates: (days: number) => request<Updates>(`/api/updates?days=${days}`),
   searchSources: (q: string) =>
     request<SourceSearch>(`/api/sources/search?q=${encodeURIComponent(q)}`),
+  addFromSource: (body: { source_url: string; title: string; cover_url: string | null }) =>
+    request<{ series_id: number; created: boolean }>('/api/series/from-source', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   setSourceEnabled: (key: string, enabled: boolean) =>
     request<Source>(`/api/sources/${key}`, {
       method: 'PUT',

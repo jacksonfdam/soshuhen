@@ -351,7 +351,13 @@ in the bell.
 Type a title and every enabled source is asked for it at once, the results ranked by how well each
 matches. A result the library already maps says so and opens that series; anything else opens on
 the site. A source that did not answer in time is named above the results, so a missing title is
-not mistaken for one nobody carries. Nothing is added, mapped or downloaded from here.
+not mistaken for one nobody carries.
+
+**Add to library** is for a title no MyAnimeList or AniList list holds. It creates the series,
+keeps it on this installation's own list, confirms the mapping to the result you picked and starts
+finding its chapters, then opens the series. Picking the result is the confirmation the mapping
+step otherwise asks for. Nothing is downloaded until you ask for a range. Adding a result that is
+already mapped opens its series instead of making a second one.
 
 It searches when you press Enter, not as you type, because every search is a request to every site.
 The last few searches sit under the field, in this browser only.

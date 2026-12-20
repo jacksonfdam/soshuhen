@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -23,6 +23,7 @@ from app.api.routes_reader import MEDIA_TYPES
 from app.config import get_settings
 from app.enums import JobType, ListStatus, ProgressSource, Provider
 from app.handlers.batching import queue_batches
+from app.handlers.list_sync import reserve_slug
 from app.handlers.match_search import series_kind
 from app.handlers.media_enrich import is_stale
 from app.handlers.progress_write import forward_only
@@ -39,6 +40,20 @@ Session = Annotated[AsyncSession, Depends(db_session)]
 
 class MappingIn(BaseModel):
     source_url: str
+
+
+class FromSourceIn(BaseModel):
+    source_url: str
+    title: str
+    cover_url: str | None = None
+
+    @field_validator("title")
+    @classmethod
+    def _titled(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("a title is needed to name the series")
+        return value
 
 
 class DownloadIn(BaseModel):
@@ -771,6 +786,59 @@ async def preview_mapping(series_id: int, source_url: str, session: Session) -> 
         "set_aside": sum(1 for n, s in held.items() if n not in offered and s in fetchable),
         "downloaded": sum(1 for s in held.values() if s == "downloaded"),
     }
+
+
+@router.post("/from-source")
+async def add_from_source(
+    body: FromSourceIn, session: Session, profile: CurrentProfile
+) -> dict[str, Any]:
+    """Put a title a source search found into the library.
+
+    A series normally arrives by a list sync, so a title no remote list holds had
+    no way in. This is that way: the series, its place on the local list and the
+    confirmed mapping in one request, then chapter discovery. The person picked
+    this exact result, which is the confirmation the mapping stop exists to get.
+    """
+    try:
+        source = source_for_url(body.source_url)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    # A result already mapped leads to its series, so a double click or a second
+    # search for the same title does not leave two folders for one work.
+    existing = (
+        await session.execute(
+            text(
+                "select series_id from source_mapping"
+                " where active and source_url = :url order by confirmed_at desc limit 1"
+            ),
+            {"url": body.source_url},
+        )
+    ).scalar_one_or_none()
+    if existing is not None:
+        return {"series_id": existing, "created": False}
+
+    series_id = (
+        await session.execute(
+            text(
+                """
+                insert into series (canonical_title, slug, kind, needs_review, meta, created_at)
+                values (:title, :slug, :kind, true, cast(:meta as jsonb), now())
+                returning id
+                """
+            ),
+            {
+                "title": body.title,
+                "slug": await reserve_slug(session, body.title),
+                "kind": kind_of(source),
+                "meta": json.dumps({"aliases": [], "cover_url": body.cover_url, "titles": []}),
+            },
+        )
+    ).scalar_one()
+    await session.commit()
+    await track_local(series_id, session, profile)
+    await confirm_mapping(series_id, MappingIn(source_url=body.source_url), session)
+    return {"series_id": series_id, "created": True}
 
 
 @router.post("/{series_id}/mapping")
