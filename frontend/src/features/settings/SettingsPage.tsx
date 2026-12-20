@@ -261,6 +261,39 @@ export function SettingsPage() {
               </p>
             </div>
           </SourceCard>
+          <SourceCard
+            icon="lock"
+            title="Comix"
+            subtitle="Cloudflare, cleared by FlareSolverr"
+            tone={draft.comix_waf_pass ? 'ok' : 'neutral'}
+            statusLabel={draft.comix_waf_pass ? 'Cookie set' : 'Cookie not set'}
+          >
+            {/* The site raises a Turnstile check of its own now and then. Nothing
+                here solves it: a person clears it in a browser and pastes the
+                cookie that produced. */}
+            <div className="flex flex-col gap-space-xs">
+              <label htmlFor="comix-waf" className="text-body-sm text-on-surface-variant">
+                waf_pass cookie
+              </label>
+              <input
+                id="comix-waf"
+                name="comix_waf_pass"
+                type="text"
+                spellCheck={false}
+                autoComplete="off"
+                placeholder="paste the cookie value"
+                value={draft.comix_waf_pass ?? ''}
+                onChange={(event) => setField('comix_waf_pass', event.target.value)}
+                className="w-full rounded-lg bg-surface-container-lowest px-space-md py-space-sm font-mono text-label-md text-tertiary shadow-inner focus:outline-hidden focus:ring-2 focus:ring-primary"
+              />
+              <p className="text-body-sm text-on-surface-variant">
+                Usually not needed. Fill it in only when a search or download fails with a message
+                that Comix raised its own check: clear it in your browser on comix.li, then copy the
+                <code className="mx-1 font-mono text-primary">waf_pass</code>
+                cookie here.
+              </p>
+            </div>
+          </SourceCard>
           <JNovelClubCard />
         </div>
       </section>
