@@ -69,3 +69,11 @@ def test_sign_changes_when_a_parameter_changes():
 def test_site_key_rejects_wrong_material_length():
     with pytest.raises(ValueError):
         SiteKey.of("tst", bytes(1087))
+
+
+def test_canonical_signs_decoded_values():
+    """OkHttp's queryParameterValue decodes, and the extension signs that, so the
+    text signed is the user's words and not their percent-encoding."""
+    assert canonical("/api/v1/manga", [("keyword", "solo leveling ö&=")]) == (
+        "/manga?keyword=solo leveling ö&="
+    )

@@ -2,6 +2,7 @@
 
 import asyncio
 
+import httpx
 import pytest
 
 from app.sources.comix import keys as keys_module
@@ -139,3 +140,25 @@ async def test_concurrent_current_reads_once(env):
     store = env.store()
     await asyncio.gather(*(store.current() for _ in range(5)))
     assert env.reads == 1
+
+
+async def test_a_404_while_reading_the_key_is_a_key_read_error_with_backoff(env):
+    """It used to escape as an HTTP error, which list_pages reads as 'chapter gone'."""
+
+    async def missing(url: str) -> str:
+        request = httpx.Request("GET", url)
+        raise httpx.HTTPStatusError("404", request=request, response=httpx.Response(404, request=request))
+
+    store = KeyStore(missing, lambda: env.base, clock=lambda: env.now)
+    with pytest.raises(KeyReadError, match="404"):
+        await store.current()
+    with pytest.raises(KeyReadError, match="try again later"):
+        await store.current()
+
+
+async def test_a_connection_failure_while_reading_the_key_is_a_key_read_error(env):
+    async def down(url: str) -> str:
+        raise httpx.ConnectError("down", request=httpx.Request("GET", url))
+
+    with pytest.raises(KeyReadError):
+        await KeyStore(down, lambda: env.base, clock=lambda: env.now).current()

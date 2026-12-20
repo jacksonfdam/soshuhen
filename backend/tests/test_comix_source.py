@@ -166,11 +166,47 @@ async def test_list_chapters_stops_at_the_guard():
         nonlocal calls
         calls += 1
         page = int(dict(parse_qsl(urlsplit(str(request.url)).query))["page"])
-        return _plain({"result": {"items": [], "meta": {"page": page, "lastPage": 1_000_000}}})
+        item = {"number": page, "volume": 0, "name": "", "url": f"/title/a-b/{page}-chapter-{page}"}
+        return _plain({"result": {"items": [item], "meta": {"page": page, "lastPage": 1_000_000}}})
 
     source, _ = _source(handler)
     await source.list_chapters("https://comix.li/title/abc12-x")
     assert calls == MAX_CHAPTER_PAGES
+
+
+async def test_an_empty_page_ends_the_listing_even_when_more_are_promised():
+    """A site that says lastPage is huge but serves nothing would otherwise keep
+    the job's lease until it expired and a second worker started the same work."""
+    calls = 0
+
+    def handler(request):
+        nonlocal calls
+        calls += 1
+        return _plain({"result": {"items": [], "meta": {"page": calls, "lastPage": 1_000_000}}})
+
+    source, _ = _source(handler)
+    assert await source.list_chapters("https://comix.li/title/abc12-x") == []
+    assert calls == 1
+
+
+async def test_the_page_guard_fits_inside_the_job_lease():
+    # Each paced page costs up to the pacer's longest gap; the queue leases a job
+    # for 900 s and chapter_discover does not renew it.
+    assert MAX_CHAPTER_PAGES * 5.0 < 900
+
+
+async def test_page_fetch_reads_the_home_page_from_a_mirror_when_the_first_is_down():
+    seen: list[str] = []
+
+    def handler(request):
+        seen.append(request.url.host)
+        if request.url.host == "comix.li":
+            raise httpx.ConnectError("down", request=request)
+        return httpx.Response(200, text="<html></html>")
+
+    source, _ = _source(handler)
+    assert await source._fetch_text("https://comix.li/") == "<html></html>"
+    assert seen == ["comix.li", "comix.ws"]
 
 
 async def test_list_chapters_accepts_comix_to_url():

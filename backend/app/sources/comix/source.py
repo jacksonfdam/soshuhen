@@ -19,7 +19,7 @@ import json
 import logging
 from collections.abc import Awaitable, Callable
 from typing import Any, ClassVar
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 import httpx
 
@@ -43,10 +43,11 @@ API = "/api/v1"
 SEARCH_PAGE_SIZE = 28
 CHAPTER_PAGE_SIZE = 100
 
-# A guard, not a limit anyone should reach: 200 pages is 20 000 chapters. It
-# exists so a site that never reports its last page cannot hold a job lease
-# until it expires.
-MAX_CHAPTER_PAGES = 200
+# A guard, not a limit anyone should reach: 50 pages is 5 000 chapters. It exists
+# so a site that never reports its last page cannot hold a job lease until it
+# expires: chapter_discover does not renew the 900 s lease, and a paced page can
+# cost up to five seconds, so 200 pages would outlive it.
+MAX_CHAPTER_PAGES = 50
 
 # Shared by every instance: the registry rebuilds the source on each reload, and a
 # fresh pacer per rebuild would forget the gap it was in the middle of.
@@ -119,8 +120,10 @@ class ComixSource(Source):
                 ],
                 referer,
             )
-            chapters.extend(parse.parse_chapters(payload))
-            if not parse.has_more(payload):
+            batch = parse.parse_chapters(payload)
+            chapters.extend(batch)
+            # An empty page ends it whatever the meta promises, for the same lease.
+            if not batch or not parse.has_more(payload):
                 return chapters
         logger.warning("%s: stopped following chapter pages for %s at %d", SITE, title, page)
         return chapters
@@ -141,9 +144,25 @@ class ComixSource(Source):
         return pages
 
     async def _fetch_text(self, url: str) -> str:
-        response = await self.client.get(url)
-        response.raise_for_status()
-        return response.text
+        """A site page or script, from the first mirror that connects.
+
+        The key is read from these before any API call, so a mirror fallback that
+        covered only the API would work only while comix.li had been up long
+        enough to cache a key.
+        """
+        parts = urlsplit(url)
+        path = parts.path + (f"?{parts.query}" if parts.query else "")
+        error: httpx.TransportError | None = None
+        for host in MIRRORS:
+            try:
+                response = await self.client.get(host + path)
+            except httpx.TransportError as exc:
+                error = exc
+                continue
+            response.raise_for_status()
+            return response.text
+        assert error is not None
+        raise error
 
     async def _get(
         self, path: str, params: list[tuple[str, str]], referer: str, *, retried: bool = False

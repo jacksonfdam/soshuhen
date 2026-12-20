@@ -16,6 +16,8 @@ import time
 from collections.abc import Awaitable, Callable
 from urllib.parse import urljoin, urlsplit
 
+import httpx
+
 from app.sources.comix.jskey import KeyReadError, read_key
 from app.sources.comix.sign import SiteKey
 
@@ -53,6 +55,11 @@ class KeyStore:
                 raise KeyReadError(BACKOFF_MESSAGE)
             try:
                 self._cached = await self._extract(home, host)
+            except httpx.HTTPError as exc:
+                # A 404 on a script is the site shipping a build mid-read, not a
+                # missing chapter, and callers map a bare HTTP error to the latter.
+                self._retry_at = self._clock() + READ_RETRY_SECONDS
+                raise KeyReadError(f"fetching the site's key scripts failed: {exc}") from exc
             except KeyReadError:
                 self._retry_at = self._clock() + READ_RETRY_SECONDS
                 raise

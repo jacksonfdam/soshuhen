@@ -61,7 +61,8 @@ class CountingPacer:
 def _source(pacer, *, waf_pass=""):
     def handler(request):
         page = int(request.url.params["page"])
-        return _plain({"result": {"items": [], "meta": {"page": page, "lastPage": 3}}})
+        item = {"number": page, "volume": 0, "name": "", "url": f"/title/a-b/{page}-chapter-{page}"}
+        return _plain({"result": {"items": [item], "meta": {"page": page, "lastPage": 3}}})
 
     row = CatalogueRow(
         key="comix-test",
