@@ -11,6 +11,7 @@ that tries to keep state between reads, cannot reach anything here.
 """
 
 import json
+import re
 from urllib.parse import urlsplit
 
 import quickjs
@@ -22,6 +23,14 @@ class KeyReadError(RuntimeError):
     pass
 
 
+# The script is an ES module only because of its closing `export {...}`. Run as a
+# module its top-level `this` is undefined, and the script's own check
+# `this === globalThis` then keeps everything it defines private, so the finder
+# below sees nothing and reports a layout change that never happened. Dropping the
+# clause and evaluating it as a classic script restores the globals it expects.
+_TRAILING_EXPORT = re.compile(r"export\s*\{[^}]*\}\s*;?\s*$")
+
+
 # The minimum the real script needs to get as far as defining its key: found by
 # running it until the finder succeeded, not copied from a list of what a
 # browser has. Extend it only when the opt-in test against a saved copy fails.
@@ -30,10 +39,34 @@ globalThis.window = globalThis;
 globalThis.self = globalThis;
 globalThis.navigator = {appCodeName: 'Mozilla', userAgent: 'Mozilla/5.0', language: 'en-US'};
 globalThis.location = %(location)s;
-globalThis.document = {};
+// The 2026-12 build probes the DOM for a devtool-blocker before it builds the key,
+// and calls querySelector on it: an empty document that answers "nothing there"
+// to every query is enough, while a document that answers with elements is not.
+const _node = () => new Proxy(function () {}, {
+  get(t, k) {
+    if (typeof k === 'symbol' || k === 'then') return undefined;
+    if (k === 'length') return 0;
+    return _node();
+  },
+  apply() { return _node(); },
+  set() { return true; },
+});
+globalThis.document = {
+  querySelector() { return null; },
+  querySelectorAll() { return []; },
+  getElementById() { return null; },
+  getElementsByTagName() { return []; },
+  addEventListener() {},
+  removeEventListener() {},
+  body: _node(),
+  documentElement: _node(),
+  head: _node(),
+};
 globalThis.console = {log() {}, warn() {}, error() {}};
 globalThis.setTimeout = function () { return 0; };
 globalThis.clearTimeout = function () {};
+globalThis.setInterval = function () { return 0; };
+globalThis.clearInterval = function () {};
 const _b64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 globalThis.btoa = function (s) {
   let out = '';
@@ -101,7 +134,7 @@ def read_key(
         raise KeyReadError(f"could not start the script engine: {exc}") from exc
 
     try:
-        ctx.module(script)
+        ctx.eval(_TRAILING_EXPORT.sub("", script))
     except quickjs.JSException as exc:
         # The real script throws after its key exists, so an error alone proves
         # nothing; only the limit tripping means the key may never have been built.

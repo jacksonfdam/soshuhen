@@ -57,3 +57,27 @@ def test_real_script_yields_key():
     kid, material = read_key(script, base_url=BASE)
     assert kid
     assert len(material) == 1088
+
+
+# What the site's script did when it stopped working: it asked the document for a
+# devtool-blocker, needed setInterval, and kept its holder private unless its own
+# top-level `this` was the global object, which is only so outside a module.
+SCRIPT_THAT_NEEDS_A_BROWSER = """
+if (document.querySelector('[disable-devtool-auto]') !== null) throw new Error('blocked');
+document.addEventListener('x', () => {});
+setInterval(() => {}, 1000);
+const sink = this === globalThis ? globalThis : Object.create(null);
+const holder = Object.create(null);
+holder.entry = {
+  kid: 'dom',
+  material() { return new Uint8Array(1088).fill(7); },
+};
+sink.__comixStub = holder;
+export { holder as h };
+"""
+
+
+def test_script_that_probes_the_document_and_hides_its_key_unless_global():
+    kid, material = read_key(SCRIPT_THAT_NEEDS_A_BROWSER, base_url=BASE)
+    assert kid == "dom"
+    assert material == bytes([7]) * 1088
