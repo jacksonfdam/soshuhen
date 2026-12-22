@@ -5,6 +5,10 @@ is signed and every answer may be encrypted - see `vrf.py`. The site retired the
 unversioned `/api` routes in December 2026; they answer 404 "route could not be
 found" whatever is sent, so that message means a moved path, not a bad token.
 
+The signing keys are not constants: the site rotates them daily and builds them
+in a script of its own, which `keys.py` runs. A request refused with
+`key_retired` means a rotation, and is retried once with fresh keys.
+
 Getting in is Cloudflare's doing, not the site's own. Checked against a real
 browser session on 2026-09-16, the cookies it holds are `cf_clearance` and a
 login; there is no `waf_pass`, which is what the upstream extension watches
@@ -27,6 +31,7 @@ import httpx
 
 from app.sources.base import Candidate, ChapterRef, ChapterUnavailable, PageRef, Source
 from app.sources.mangafire import parse
+from app.sources.mangafire.keys import KeyStore, SiteKeys
 from app.sources.mangafire.vrf import decrypt, sign, target
 from app.sources.net import CatalogueRow, get_client
 
@@ -62,8 +67,9 @@ class MangaFireSource(Source):
     site: ClassVar[str] = SITE
     domains: ClassVar[tuple[str, ...]] = ("mangafire.to",)
 
-    def __init__(self, client=None, *, waf_pass: str = "") -> None:
+    def __init__(self, client=None, *, waf_pass: str = "", keys: KeyStore | None = None) -> None:
         self.client = client or get_client(CatalogueRow(key=SITE, base_url=BASE_URL))
+        self._keys = keys or KeyStore(self._fetch_text, lambda: BASE_URL)
         self._waf_pass = waf_pass
         if waf_pass:
             # Set once on the client rather than passed per request: the cookie
@@ -126,6 +132,12 @@ class MangaFireSource(Source):
             raise ChapterUnavailable(f"{SITE} listed no pages for chapter {chapter_id}")
         return pages
 
+    async def _fetch_text(self, url: str) -> str:
+        """A page or script of the site, for reading the keys out of."""
+        response = await self.client.get(url)
+        response.raise_for_status()
+        return response.text
+
     async def _get(self, path: str, params: list[tuple[str, str]]) -> dict[str, Any]:
         """One signed request, and its answer decrypted when the site encrypted it.
 
@@ -133,23 +145,47 @@ class MangaFireSource(Source):
         signed, because the site recomputes the signature from the bytes it
         receives. `vrf` goes last and is not itself signed.
         """
-        signed = target(path, params)
-        url = f"{signed}{'&' if params else '?'}vrf={sign(signed)}"
+        keys = await self._keys.current()
+        response = await self._send(path, params, keys)
+        if _is_key_retired(response):
+            # The keys change with the site's daily rebuild. Read them again
+            # (unless another request already did) and send this one once more.
+            await self._keys.retire(keys)
+            keys = await self._keys.current()
+            response = await self._send(path, params, keys)
 
-        response = await self.client.get(url, headers={"Accept": "application/json"})
         if response.status_code in (401, 403) or _is_invalid_token(response):
             raise ChallengeRequired(
                 f"{SITE} refused the request. In the order worth checking: Cloudflare was not "
                 "cleared, so make sure FlareSolverr is running "
                 "(docker compose --profile flaresolverr up -d) and its URL is set; or the site "
                 "raised its own challenge, which a person clears in a browser before pasting the "
-                "waf_pass cookie into Settings; or it has rotated its signing or response keys, "
-                "which needs app/sources/mangafire/vrf.py re-ported"
+                "waf_pass cookie into Settings; or the keys it signs with, which are read from "
+                "its polyfill script, came out wrong because that script's layout changed "
+                "(app/sources/mangafire/jskeys.py)"
             )
         response.raise_for_status()
         if response.headers.get("x-enc") == "1":
-            return json.loads(decrypt(response.content))
+            return json.loads(decrypt(response.content, keys))
         return response.json()
+
+    async def _send(
+        self, path: str, params: list[tuple[str, str]], keys: SiteKeys
+    ) -> httpx.Response:
+        signed = target(path, params)
+        url = f"{signed}{'&' if params else '?'}vrf={sign(signed, keys)}"
+        return await self.client.get(url, headers={"Accept": "application/json"})
+
+
+def _is_key_retired(response: httpx.Response) -> bool:
+    """A 403 whose body names the rotation, which a Cloudflare 403 never does."""
+    if response.status_code != 403:
+        return False
+    try:
+        body = response.json()
+    except ValueError:
+        return False
+    return isinstance(body, dict) and body.get("code") == "key_retired"
 
 
 def _is_invalid_token(response: httpx.Response) -> bool:

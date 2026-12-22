@@ -9,18 +9,21 @@ not be found", which names the path and not the signature.
 
 The scheme now has two halves:
 
-- The request token is `utl.<period>.<mac>`: a 10-minute period counter in
+- The request token is `<prefix>.<period>.<mac>`: a 10-minute period counter in
   base 36, and the first 16 characters of the URL-safe base64 of an HMAC-SHA256
   over `"<period>\\n<path>?<query>"`. The token expires with its period, which
   is why it is computed per request and never cached.
 - A response with `x-enc: 1` is 12 bytes of IV followed by AES-GCM over a raw
   deflate stream of the JSON.
 
-Its own module with its own tests for one reason. The site has every incentive
-to rotate these keys, and when it does every request fails at once with nothing
-in the failure naming the cause. A signer that is separate and covered is one
-whose tests go red the moment the constants stop matching the extension they
-came from.
+The prefix and both keys rotate with the site's daily rebuild and are read from
+its own script (`keys.py`), so they are arguments here, never constants: the three
+constants that used to sit in this file went stale within a day of being ported,
+and every request then answered `key_retired`.
+
+Its own module with its own tests so that the arithmetic stays checkable apart
+from the key reading: if the MAC input drifts or the period is "tidied", a test
+goes red here rather than every request quietly coming back unauthorised.
 """
 
 import hashlib
@@ -32,8 +35,7 @@ from urllib.parse import quote
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-SIGN_KEY = bytes.fromhex("094a0f89c9824dc1c39867de5ad376c0173f4f48554d3bed808732de70132e96")
-DATA_KEY = bytes.fromhex("b60ceae8b003f9d2e44e28cd96bc90b041c675b05a2062bbad46032ee2783ec7")
+from app.sources.mangafire.keys import SiteKeys
 
 IV_SIZE = 12
 PERIOD_SECONDS = 600
@@ -60,14 +62,14 @@ def target(path: str, params: list[tuple[str, str]]) -> str:
     return f"{path}?{query}" if query else path
 
 
-def sign(request_target: str, *, now: float | None = None) -> str:
+def sign(request_target: str, keys: SiteKeys, *, now: float | None = None) -> str:
     """The `vrf` value for a request target (`target()`'s result)."""
     period = _base36(int((time.time() if now is None else now) // PERIOD_SECONDS))
-    mac = hmac.new(SIGN_KEY, f"{period}\n{request_target}".encode(), hashlib.sha256).digest()
-    return f"utl.{period}.{urlsafe_b64encode(mac).decode()[:16]}"
+    mac = hmac.new(keys.sign, f"{period}\n{request_target}".encode(), hashlib.sha256).digest()
+    return f"{keys.prefix}.{period}.{urlsafe_b64encode(mac).decode()[:16]}"
 
 
-def decrypt(body: bytes) -> bytes:
+def decrypt(body: bytes, keys: SiteKeys) -> bytes:
     """The JSON inside a response that arrived with `x-enc: 1`."""
-    sealed = AESGCM(DATA_KEY).decrypt(body[:IV_SIZE], body[IV_SIZE:], None)
+    sealed = AESGCM(keys.data).decrypt(body[:IV_SIZE], body[IV_SIZE:], None)
     return zlib.decompress(sealed, -zlib.MAX_WBITS)
