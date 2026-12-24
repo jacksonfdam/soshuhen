@@ -575,15 +575,21 @@ async def log_event(
     The notification payload is deliberately small: listeners get the job id and
     enough context to update a row, not the event body.
     """
-    await session.execute(
+    # A job can be deleted under a worker still running it (clearing failed
+    # jobs, or a series removed): a plain insert then hit the foreign key and
+    # killed the handler over a log line. No row, no event.
+    written = await session.execute(
         text(
             """
             insert into job_event (job_id, ts, level, message, pct)
-            values (:job_id, now(), :level, :message, :pct)
+            select id, now(), :level, :message, :pct from job where id = :job_id
+            returning job_id
             """
         ),
         {"job_id": job_id, "level": level, "message": message[:4000], "pct": pct},
     )
+    if written.first() is None:
+        return
     if notify:
         await notify_job(session, job_id, event="job.progress", pct=pct, message=message)
 
