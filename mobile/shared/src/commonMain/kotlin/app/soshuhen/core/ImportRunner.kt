@@ -13,6 +13,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -97,6 +98,11 @@ class ImportRunner(
     // can show what the one ahead of it is doing.
     private val current = MutableStateFlow<SyncProgress?>(null)
 
+    // Scoped runs waiting on the lock. A sync asked for from one series' screen
+    // must not sit behind a run over every marked series (hundreds of chapters);
+    // the wide run stops at its next item and the periodic one picks it up again.
+    private val scopedWaiting = MutableStateFlow(0)
+
     suspend fun run(
         budget: Duration = 45.minutes,
         // Told once the plan is known and before the first copy: the worker decides
@@ -110,19 +116,28 @@ class ImportRunner(
         onStep: (SyncProgress) -> Unit = {},
         onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
     ): ImportReport = coroutineScope {
+        val yielding = only != null && running.isLocked
+        if (yielding) scopedWaiting.update { it + 1 }
         val mirror = if (running.isLocked) {
             onStep(SyncProgress.Waiting(SyncProgress.Starting))
             launch { current.filterNotNull().collect { onStep(SyncProgress.Waiting(it)) } }
         } else {
             null
         }
-        running.withLock {
+        try {
+            running.lock()
+        } finally {
+            if (yielding) scopedWaiting.update { it - 1 }
+        }
+        try {
             mirror?.cancelAndJoin()
             try {
                 runLocked(budget, onPlan, onProgress, only) { step -> current.value = step; onStep(step) }
             } finally {
                 current.value = null
             }
+        } finally {
+            running.unlock()
         }
     }
 
@@ -229,6 +244,7 @@ class ImportRunner(
             // it, so its snapshot holds their progress and lands where they read.
             val owners = store.markOwners().filterKeys { only == null || it in only }
             for ((read, entry) in owners.entries.withIndex()) {
+                if (only == null && scopedWaiting.value > 0) break
                 val (id, owner) = entry
                 onStep(SyncProgress.Reading(read, owners.size))
                 val json = try {
@@ -265,6 +281,7 @@ class ImportRunner(
             for ((done, w) in work.withIndex()) {
                 // The next periodic run continues; one run must not eat the day's dataSync time.
                 if (clock() - started >= budget) break
+                if (only == null && scopedWaiting.value > 0) break
                 position = done
                 step(w, copying = false)
                 w.outcome = copyOne(w)
