@@ -360,6 +360,21 @@ class ImportRunnerTest {
         assertTrue(steps.drop(waited.size).none { it is SyncProgress.Waiting })
     }
 
+    @Test fun aRunForOneSeriesDoesNotWaitOutARunOverAll() = runTest {
+        // Sync on a series' screen sat behind the copy of every marked series
+        // and only then ran: the wide run stops at its next item instead.
+        addSeries(1, "one", downloaded(10, 1.0), downloaded(11, 2.0))
+        addSeries(2, "two", downloaded(20, 1.0), downloaded(21, 2.0))
+        serve(10); serve(11); serve(20); serve(21)
+        store.mark(1, "one"); store.mark(2, "two")
+        val runner = runner()
+        val wide = async { runner.run() }
+        runCurrent()
+        val scoped = async { runner.run(only = setOf(2L)) }
+        wide.await(); scoped.await()
+        assertEquals(setOf(20L, 21L), db.deviceChapters().ids().first().filter { it >= 20 }.toSet())
+    }
+
     @Test fun aRunForOneSeriesLeavesTheOthersAlone() = runTest {
         // Sync on a series' screen copied every marked series.
         addSeries(1, "one", downloaded(10, 1.0))
