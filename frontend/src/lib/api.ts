@@ -274,6 +274,10 @@ export interface ReaderChapter extends ReaderChapterRef {
   state: string
 }
 
+export interface ReaderNeighbour extends ReaderChapterRef {
+  revision: string | null
+}
+
 export interface ReaderManifest {
   chapter: ReaderChapter
   series: { id: number; title: string }
@@ -281,16 +285,21 @@ export interface ReaderManifest {
       library once every one of them has loaded. */
   origin: 'archive' | 'stream'
   page_count: number
-  previous: ReaderChapterRef | null
-  next: ReaderChapterRef | null
+  /** Changes when the archive is replaced; null while pages are streamed. */
+  revision: string | null
+  previous: ReaderNeighbour | null
+  next: ReaderNeighbour | null
   /** The saved page, only when the saved position is in this chapter. */
   position: number | null
   prefs: ReaderPrefs
 }
 
-/** An address, not a request: the browser loads it as an image. */
-export function readerPageUrl(chapterId: number, index: number): string {
-  return `/api/reader/chapters/${chapterId}/pages/${index}`
+/** An address, not a request: the browser loads it as an image. It carries the
+    archive's revision because pages are cached as immutable, and a chapter
+    downloaded again would otherwise keep showing its old pages. */
+export function readerPageUrl(chapterId: number, index: number, revision: string | null): string {
+  const url = `/api/reader/chapters/${chapterId}/pages/${index}`
+  return revision ? `${url}?v=${revision}` : url
 }
 
 /** How the rows of a page are read: right to left for manga, left to right

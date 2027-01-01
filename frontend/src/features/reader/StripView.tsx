@@ -6,6 +6,7 @@ import { PageImage } from './PageImage'
 
 export function StripView({
   chapterId,
+  revision,
   pageCount,
   scale,
   width,
@@ -16,6 +17,7 @@ export function StripView({
   end,
 }: {
   chapterId: number
+  revision: string | null
   pageCount: number
   scale: ReaderScale
   width: string | null
@@ -85,6 +87,7 @@ export function StripView({
         >
           <PageImage
             chapterId={chapterId}
+            revision={revision}
             index={index}
             eager={Math.abs(index - initialPage) < 3}
             className={width ?? STRIP_FIT[scale]}

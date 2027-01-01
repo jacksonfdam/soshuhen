@@ -24,8 +24,9 @@ router = APIRouter(prefix="/api/reader", tags=["reader"])
 
 Session = Annotated[AsyncSession, Depends(db_session)]
 
-# A page of a chapter never changes once fetched, and a reader flipping back
-# and forth should not ask twice.
+# A page never changes at one address, and a reader flipping back and forth
+# should not ask twice. A chapter downloaded again is a different archive, which
+# is why the manifest carries a `revision` for the address to include.
 IMMUTABLE = "public, max-age=31536000, immutable"
 
 # A day: long enough that paging back and forth never asks twice.
@@ -118,6 +119,7 @@ async def manifest(chapter_id: int, session: Session, profile: CurrentProfile) -
         "series": {"id": row.series_id, "title": row.series_title},
         "origin": origin,
         "page_count": count,
+        "revision": service.archive_revision(row.file_path),
         "previous": previous,
         "next": following,
         "position": await service.position_in(session, row, profile.id),

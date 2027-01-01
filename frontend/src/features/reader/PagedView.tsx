@@ -8,12 +8,14 @@ export type Zone = 'left' | 'center' | 'right'
 
 export function PagedView({
   chapterId,
+  revision,
   group,
   scale,
   rtl,
   onZone,
 }: {
   chapterId: number
+  revision: string | null
   group: number[]
   scale: ReaderScale
   rtl: boolean
@@ -34,6 +36,7 @@ export function PagedView({
         <PageImage
           key={index}
           chapterId={chapterId}
+          revision={revision}
           index={index}
           eager
           className={group.length > 1 ? 'max-h-screen w-1/2 object-contain' : PAGED_FIT[scale]}
