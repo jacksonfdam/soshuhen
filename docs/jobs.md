@@ -98,7 +98,7 @@ one moved to another source, would otherwise announce a backlog as new releases.
 written in the run's own transaction, so a run that fails and retries announces its chapters once.
 
 ### `download_batch`
-**Payload** `{chapter_ids}` · **Enqueues** `komga_scan`
+**Payload** `{chapter_ids, force?}` · **Enqueues** `komga_scan`
 
 Downloads several chapters in one job. Batching outlived the reason it was introduced: the old
 download binary re-read a manga's entire chapter index on every invocation, so one job per chapter
@@ -109,6 +109,10 @@ whole backlog would hold one lease for hours and fail all or nothing. Size is th
 
 Partial results are kept and the remainder requeued as a smaller batch, so nothing downloads twice.
 A chapter the source will not serve ends up isolated in ever-smaller batches until it is `skipped`.
+
+With `force`, a chapter already in the library is fetched again and written over its old file, at the
+same path so Komga keeps the book. It stays `downloaded` throughout, and keeps the old file if the
+source fails.
 
 Progress is reported as **pages fetched within the current chapter, and chapters within the batch** —
 `chapter 13: 30/30 pages (2/20 chapters)`. It used to count the archives on disk, because the tool

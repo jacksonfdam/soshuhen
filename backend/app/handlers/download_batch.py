@@ -29,6 +29,7 @@ from app.handlers.batching import queue_from_reader
 from app.handlers.download_chapter import build_comicinfo, load_catalogue_row
 from app.handlers.prose_download import cover_for, write_prose_chapter
 from app.queue import repo
+from app.reader.archive import inside
 from app.sources import source_for_url
 from app.sources.base import ChapterUnavailable, ProseSource, SignInRequired
 from app.sources.net import get_client
@@ -44,7 +45,8 @@ async def load_batch(session: AsyncSession, chapter_ids: list[int]) -> list[dict
     result = await session.execute(
         text(
             """
-            select c.id, c.number, c.title, c.state, c.source_url as chapter_url,
+            select c.id, c.number, c.title, c.state, c.file_path,
+                   c.source_url as chapter_url,
                    s.id as series_id, s.slug, s.canonical_title, s.meta, s.kind,
                    m.source_site, m.source_url
               from chapter c
@@ -64,6 +66,39 @@ async def load_batch(session: AsyncSession, chapter_ids: list[int]) -> list[dict
     return rows
 
 
+def held_file(library_root: Path, row: dict[str, Any]) -> Path | None:
+    """The archive a chapter already has, wherever its row or its name says it is.
+
+    The row is asked first because a file Komga reported or a person imported
+    need not follow the naming rule. Writing the new archive beside such a file
+    instead of over it would leave the library holding both.
+    """
+    if row["file_path"] is not None:
+        path = Path(row["file_path"])
+        if path.is_file() and inside(path, library_root):
+            return path
+    return existing_chapter_file(
+        library_root, row["slug"], Decimal(str(row["number"])), row["title"]
+    )
+
+
+async def set_aside(
+    session: AsyncSession, row: dict[str, Any], state: str, held: Path | None
+) -> None:
+    """Record a chapter this batch could not fetch.
+
+    One being replaced keeps its old file, so it stays `downloaded`: saying
+    `known` or `skipped` would hide an archive that is still on disk.
+    """
+    if held is not None:
+        await mark_downloaded(session, row["id"], held)
+        return
+    await session.execute(
+        text("update chapter set state = :state where id = :id"),
+        {"id": row["id"], "state": state},
+    )
+
+
 async def mark_downloaded(session: AsyncSession, chapter_id: int, path: Path) -> None:
     await session.execute(
         text("update chapter set state = 'downloaded', file_path = :path where id = :id"),
@@ -74,6 +109,7 @@ async def mark_downloaded(session: AsyncSession, chapter_id: int, path: Path) ->
 @register(JobType.DOWNLOAD_BATCH)
 async def handle(ctx: JobContext) -> None:
     chapter_ids = [int(value) for value in ctx.payload["chapter_ids"]]
+    force = bool(ctx.payload.get("force"))
     rows = await load_batch(ctx.session, chapter_ids)
 
     library_root = Path(get_settings().library_path)
@@ -82,6 +118,7 @@ async def handle(ctx: JobContext) -> None:
     kind = first["kind"] or "comic"
 
     wanted: dict[Decimal, dict[str, Any]] = {}
+    replacing: dict[Decimal, Path] = {}
     already = 0
     for row in rows:
         number = Decimal(str(row["number"]))
@@ -90,6 +127,12 @@ async def handle(ctx: JobContext) -> None:
         # handed to the job that builds it from the cache instead.
         if row["state"] == "streaming":
             await queue_from_reader(ctx.session, row["series_id"], [row["id"]])
+            continue
+        if force:
+            held = held_file(library_root, row)
+            if held is not None:
+                replacing[number] = held
+            wanted[number] = row
             continue
         destination = existing_chapter_file(library_root, slug, number, row["title"])
         if destination is not None:
@@ -111,7 +154,8 @@ async def handle(ctx: JobContext) -> None:
 
     await ctx.session.execute(
         text("update chapter set state = 'downloading' where id = any(cast(:ids as bigint[]))"),
-        {"ids": [row["id"] for row in wanted.values()]},
+        # A chapter being replaced is still readable, so it stays `downloaded`.
+        {"ids": [row["id"] for number, row in wanted.items() if number not in replacing]},
     )
     await ctx.session.commit()
 
@@ -140,12 +184,10 @@ async def handle(ctx: JobContext) -> None:
     async with semaphore:
         for index, number in enumerate(sorted(wanted), start=1):
             row = wanted[number]
+            held = replacing.get(number)
 
             if row["chapter_url"] is None:
-                await ctx.session.execute(
-                    text("update chapter set state = 'skipped' where id = :id"),
-                    {"id": row["id"]},
-                )
+                await set_aside(ctx.session, row, "skipped", held)
                 unavailable.append(number)
                 await ctx.log(f"chapter {number} has no source url of its own", level="warning")
                 await ctx.session.commit()
@@ -169,6 +211,10 @@ async def handle(ctx: JobContext) -> None:
                     await ctx.session.commit()
 
             destination = chapter_path(library_root, slug, number, row["title"], kind=kind)
+            # Over the old file rather than beside it, whatever it is called:
+            # the same path keeps the Komga book, and its read progress.
+            if held is not None and held.suffix == destination.suffix:
+                destination = held
             try:
                 if kind == "prose":
                     await write_prose_chapter(ctx, row, source, client, cover, destination)
@@ -207,10 +253,7 @@ async def handle(ctx: JobContext) -> None:
                 # chapter, not the whole batch - per-chapter listing means a
                 # single 404 no longer has to speak for every chapter in the
                 # range the way the binary's one-shot answer did.
-                await ctx.session.execute(
-                    text("update chapter set state = 'skipped' where id = :id"),
-                    {"id": row["id"]},
-                )
+                await set_aside(ctx.session, row, "skipped", held)
                 unavailable.append(number)
                 await ctx.log(f"chapter {number} unavailable: {exc}", level="warning")
                 await ctx.session.commit()
@@ -227,10 +270,7 @@ async def handle(ctx: JobContext) -> None:
                 # later batch picks up. Narrow on purpose - a bug in our own code
                 # still fails the job rather than being recorded as a broken
                 # chapter and forgotten.
-                await ctx.session.execute(
-                    text("update chapter set state = 'known' where id = :id"),
-                    {"id": row["id"]},
-                )
+                await set_aside(ctx.session, row, "known", held)
                 failed.append(number)
                 if first_failure is None:
                     first_failure = exc
@@ -242,6 +282,12 @@ async def handle(ctx: JobContext) -> None:
                 info = await build_comicinfo(ctx.session, row)
                 await write_cbz(page_bytes, destination, info)
             await mark_downloaded(ctx.session, row["id"], destination)
+            if held is not None and held != destination:
+                # Only when the format changed, a CBZ now an EPUB. Left behind,
+                # it is the file the next lookup by name would find. Committed
+                # first, so the row never names a file that is already gone.
+                await ctx.session.commit()
+                held.unlink(missing_ok=True)
             placed += 1
 
             # One log line per chapter rather than a filesystem poll (decision

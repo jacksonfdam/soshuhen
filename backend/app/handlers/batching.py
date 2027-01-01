@@ -23,8 +23,14 @@ async def queue_batches(
     chapter_ids: Sequence[int],
     *,
     priority: int = 100,
+    force: bool = False,
 ) -> int:
-    """Enqueue one job per batch and mark those chapters queued. Returns how many."""
+    """Enqueue one job per batch and mark those chapters queued. Returns how many.
+
+    `force` downloads again what the library already holds. Those chapters stay
+    `downloaded` while they wait: the old file is still there and still opens,
+    and a job that dies leaves nothing to put back.
+    """
     if not chapter_ids:
         return 0
 
@@ -35,18 +41,27 @@ async def queue_batches(
     size = await settings_store.get_int(session, settings_store.DOWNLOAD_BATCH_SIZE)
     for batch in chunk(list(chapter_ids), size):
         payload: dict[str, Any] = {"series_id": series_id, "chapter_ids": batch}
+        dedupe_key = f"download_batch:{series_id}:{min(batch)}"
+        if force:
+            payload["force"] = True
+            # Its own key: an ordinary batch already waiting on the same first
+            # chapter would otherwise swallow the request and skip the files.
+            dedupe_key = f"download_batch:force:{series_id}:{min(batch)}"
         job_id = await repo.enqueue(
             session,
             JobType.DOWNLOAD_BATCH,
             payload,
             priority=priority,
             series_id=series_id,
-            dedupe_key=f"download_batch:{series_id}:{min(batch)}",
+            dedupe_key=dedupe_key,
         )
         if job_id is None:
             continue
         await session.execute(
-            text("update chapter set state = 'queued' where id = any(cast(:ids as bigint[]))"),
+            text(
+                "update chapter set state = 'queued'"
+                " where id = any(cast(:ids as bigint[])) and state <> 'downloaded'"
+            ),
             {"ids": batch},
         )
         queued += len(batch)

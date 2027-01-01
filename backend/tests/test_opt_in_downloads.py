@@ -110,3 +110,33 @@ async def test_an_explicit_download_does_not_turn_following_on(client, series_id
     await client.post(f"/api/series/{series_id}/download", json={})
     async with get_sessionmaker()() as session:
         assert await auto_download_enabled(session, series_id) is False
+
+
+async def _mark_all_downloaded():
+    async with get_sessionmaker()() as session:
+        await session.execute(text("update chapter set state = 'downloaded'"))
+        await session.commit()
+
+
+async def test_downloaded_chapters_are_only_queued_again_when_forced(client, series_id):
+    await _mark_all_downloaded()
+    url = f"/api/series/{series_id}/download"
+    bounds = {"from_chapter": 2, "to_chapter": 3}
+    assert (await client.post(url, json=bounds)).json()["queued"] == 0
+    assert (await client.post(url, json={**bounds, "force": True})).json()["queued"] == 2
+
+    async with get_sessionmaker()() as session:
+        payload = (await session.execute(text("select payload from job"))).scalar_one()
+        states = (await session.execute(text("select distinct state from chapter"))).scalars().all()
+    assert payload["force"] is True
+    assert len(payload["chapter_ids"]) == 2
+    # Still readable while they wait, so still downloaded.
+    assert states == ["downloaded"]
+
+
+@pytest.mark.parametrize("bounds", [{}, {"from_chapter": 1}, {"to_chapter": 3}])
+async def test_force_refuses_an_open_range(client, series_id, bounds):
+    response = await client.post(
+        f"/api/series/{series_id}/download", json={**bounds, "force": True}
+    )
+    assert response.status_code == 422
