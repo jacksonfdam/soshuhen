@@ -82,6 +82,29 @@ def held_file(library_root: Path, row: dict[str, Any]) -> Path | None:
     )
 
 
+async def record_replaced(session: AsyncSession, job_id: int, chapter_id: int) -> None:
+    """Note on the job itself that a forced chapter is done.
+
+    An ordinary batch finds its finished chapters on disk when it is retried. A
+    forced one ignores the disk, so without this a dropped connection near the
+    end sent it back to the first chapter, and three of those spent every
+    attempt on the same few chapters.
+    """
+    await session.execute(
+        text(
+            """
+            update job
+               set payload = jsonb_set(
+                       payload, '{replaced}',
+                       coalesce(payload -> 'replaced', '[]'::jsonb)
+                           || to_jsonb(cast(:chapter_id as bigint)))
+             where id = :job_id
+            """
+        ),
+        {"job_id": job_id, "chapter_id": chapter_id},
+    )
+
+
 async def set_aside(
     session: AsyncSession, row: dict[str, Any], state: str, held: Path | None
 ) -> None:
@@ -110,6 +133,7 @@ async def mark_downloaded(session: AsyncSession, chapter_id: int, path: Path) ->
 async def handle(ctx: JobContext) -> None:
     chapter_ids = [int(value) for value in ctx.payload["chapter_ids"]]
     force = bool(ctx.payload.get("force"))
+    replaced = {int(value) for value in ctx.payload.get("replaced", [])}
     rows = await load_batch(ctx.session, chapter_ids)
 
     library_root = Path(get_settings().library_path)
@@ -128,6 +152,9 @@ async def handle(ctx: JobContext) -> None:
         if row["state"] == "streaming":
             await queue_from_reader(ctx.session, row["series_id"], [row["id"]])
             continue
+        if row["id"] in replaced:
+            already += 1
+            continue
         if force:
             held = held_file(library_root, row)
             if held is not None:
@@ -143,6 +170,14 @@ async def handle(ctx: JobContext) -> None:
 
     if not wanted:
         await ctx.log(f"all {already} chapters already in the library", pct=100)
+        if replaced:
+            # The attempt that wrote these files ended before asking for a scan.
+            await ctx.enqueue(
+                JobType.KOMGA_SCAN,
+                {"series_id": first["series_id"]},
+                series_id=first["series_id"],
+                dedupe_key=f"komga_scan:{first['series_id']}",
+            )
         return
 
     await ctx.log(f"downloading {len(wanted)} chapters from {first['source_site']}")
@@ -282,6 +317,8 @@ async def handle(ctx: JobContext) -> None:
                 info = await build_comicinfo(ctx.session, row)
                 await write_cbz(page_bytes, destination, info)
             await mark_downloaded(ctx.session, row["id"], destination)
+            if force:
+                await record_replaced(ctx.session, ctx.job.id, row["id"])
             if held is not None and held != destination:
                 # Only when the format changed, a CBZ now an EPUB. Left behind,
                 # it is the file the next lookup by name would find. Committed

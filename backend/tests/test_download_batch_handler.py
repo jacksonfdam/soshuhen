@@ -567,3 +567,55 @@ async def test_force_keeps_the_old_file_when_the_source_fails(refused):
         assert await _states([chapter_id]) == {chapter_id: "downloaded"}
     finally:
         stub.close()
+
+
+async def test_a_retried_force_continues_where_it_stopped():
+    """A lost connection fails the job; the retry must not start over."""
+    hits: list[str] = []
+
+    def router(path):
+        hits.append(path)
+        return 200, "image/jpeg", JPEG
+
+    class DropsOnce(FakeSource):
+        dropped = False
+
+        async def list_pages(self, chapter_url: str, *, language: str = "en"):
+            if chapter_url.endswith("/2") and not self.dropped:
+                self.dropped = True
+                raise httpx.ConnectError("")
+            return await super().list_pages(chapter_url, language=language)
+
+    stub = Stub(router)
+    try:
+        urls = [f"{stub.base_url}/manga/1/chapter/{n}" for n in (1, 2)]
+        source = DropsOnce(
+            stub.key,
+            pages={url: [PageRef(url=f"/c{n}.jpg")] for n, url in enumerate(urls, start=1)},
+        )
+        install_registry({stub.key: RegisteredSource(source=source, base_url=stub.base_url)})
+        async with get_sessionmaker()() as session:
+            series_id = await _series(session, stub.key)
+            await _catalogue(session, stub.key, stub.base_url)
+            first, _ = await _held_chapter(session, series_id, urls[0], b"old", "old.cbz")
+            second = await _chapter(session, series_id, "2", urls[1])
+            ctx = await _forced_context(session, [first, second])
+            with pytest.raises(httpx.ConnectError):
+                await download_batch.handle(ctx)
+            await session.rollback()
+
+            # Leased again through the queue, so the payload is the stored one.
+            await session.execute(
+                text("update job set state = 'pending' where id = :id"), {"id": ctx.job.id}
+            )
+            await session.commit()
+            job = await repo.lease(session, types=EVERY_TYPE)
+            await session.commit()
+            assert job.id == ctx.job.id
+            await download_batch.handle(JobContext(session=session, job=job))
+            await session.commit()
+
+        assert hits == ["/c1.jpg", "/c2.jpg"]
+        assert set((await _states([first, second])).values()) == {"downloaded"}
+    finally:
+        stub.close()
