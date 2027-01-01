@@ -138,7 +138,10 @@ export function useSeriesDetail(id: number) {
     [id, setData],
   )
 
-  const download = useCallback((from?: number, to?: number) => api.download(id, from, to), [id])
+  const download = useCallback(
+    (from?: number, to?: number, force?: boolean) => api.download(id, from, to, force),
+    [id],
+  )
   // Volumes come back one at a time: "Download range" selects chapters only.
   const downloadVolume = useCallback(
     (volumeId: number) => api.downloadVolume(volumeId).then(() => reload()),

@@ -1286,10 +1286,10 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ kind }),
     }),
-  download: (id: number, from?: number, to?: number) =>
+  download: (id: number, from?: number, to?: number, force = false) =>
     request<{ queued: number }>(`/api/series/${id}/download`, {
       method: 'POST',
-      body: JSON.stringify({ from_chapter: from ?? null, to_chapter: to ?? null }),
+      body: JSON.stringify({ from_chapter: from ?? null, to_chapter: to ?? null, force }),
     }),
   downloadVolume: (id: number) =>
     request<{ queued: boolean }>(`/api/volumes/${id}/download`, { method: 'POST' }),

@@ -23,7 +23,7 @@ export function DownloadControls({
 }: {
   autoDownload: boolean
   onToggleAutoDownload: (enabled: boolean) => Promise<void>
-  onDownload: (from?: number, to?: number) => Promise<{ queued: number }>
+  onDownload: (from?: number, to?: number, force?: boolean) => Promise<{ queued: number }>
   onQueued: () => void
 }) {
   const [from, setFrom] = useState('')
@@ -31,6 +31,9 @@ export function DownloadControls({
   const [rangeStatus, setRangeStatus] = useState<{ text: string; isError: boolean } | null>(null)
   const [autoDownloadError, setAutoDownloadError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [force, setForce] = useState(false)
+  // The server refuses this too; an open-ended replace would refetch the series.
+  const unbounded = force && !(from.trim() && to.trim())
 
   const toggle = (checked: boolean) => {
     setAutoDownloadError(null)
@@ -41,7 +44,13 @@ export function DownloadControls({
     setBusy(true)
     setRangeStatus(null)
     try {
-      const result = await onDownload(from ? Number(from) : undefined, to ? Number(to) : undefined)
+      const result = await onDownload(
+        from ? Number(from) : undefined,
+        to ? Number(to) : undefined,
+        force,
+      )
+      // Off again, so the next ordinary range does not replace files by accident.
+      setForce(false)
       setRangeStatus({
         text:
           result.queued > 0
@@ -84,8 +93,22 @@ export function DownloadControls({
             className="w-full rounded-lg bg-surface-container-lowest px-3 py-2 text-body-sm text-on-surface placeholder:text-outline focus:outline-hidden focus:ring-1 focus:ring-primary"
           />
         </div>
-        <Button variant="primary" size="sm" icon="download" disabled={busy} onClick={submit} className="w-fit">
-          Queue download
+        <Toggle checked={force} onChange={setForce} label="Replace downloaded chapters" />
+        {force && (
+          <p className="text-body-sm text-on-surface-variant">
+            Downloads the whole range again from the current source. Each old file is kept until its
+            replacement is complete.{unbounded && ' Fill in both From and To.'}
+          </p>
+        )}
+        <Button
+          variant="primary"
+          size="sm"
+          icon="download"
+          disabled={busy || unbounded}
+          onClick={submit}
+          className="w-fit"
+        >
+          {force ? 'Download again' : 'Queue download'}
         </Button>
         {rangeStatus && (
           <p className={`font-mono text-label-sm ${rangeStatus.isError ? 'text-error' : 'text-outline'}`}>
