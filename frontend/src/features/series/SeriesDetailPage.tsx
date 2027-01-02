@@ -45,6 +45,7 @@ export function SeriesDetailPage() {
     setKind,
     download,
     downloadVolume,
+    deleteDownloads,
     research,
     remap,
     setProgress,
@@ -236,6 +237,10 @@ export function SeriesDetailPage() {
             autoDownload={series.auto_download}
             onToggleAutoDownload={toggleAutoDownload}
             onDownload={download}
+            deletable={
+              detail.chapters.filter((c) => c.state === 'downloaded' && !c.imported).length
+            }
+            onDeleteDownloads={deleteDownloads}
             onQueued={reload}
           />
           <SynopsisPanel metadata={metadata} />

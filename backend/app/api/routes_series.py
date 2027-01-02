@@ -524,7 +524,7 @@ async def series_detail(
         text(
             """
             select c.id, c.number, c.title, c.state, c.file_path, c.komga_book_id,
-                   c.available_until,
+                   c.available_until, c.source_url is null as imported,
                    exists (select 1 from chapter_bookmark b
                             where b.chapter_id = c.id
                               and b.profile_id = :profile_id) as bookmarked
@@ -598,6 +598,8 @@ async def series_detail(
                 "komga_book_id": c.komga_book_id,
                 "available_until": c.available_until.isoformat() if c.available_until else None,
                 "bookmarked": c.bookmarked,
+                # The user's own file: there is no source to fetch it from again.
+                "imported": c.imported,
                 # Whether the api can open the file, so no screen offers to read
                 # one a row names but the disk no longer holds.
                 "readable": reader_service.readable(c.file_path),
@@ -928,6 +930,47 @@ async def download_range(series_id: int, body: DownloadIn, session: Session) -> 
     )
     await session.commit()
     return {"ok": True, "queued": queued}
+
+
+@router.delete("/{series_id}/downloads")
+async def delete_downloads(series_id: int, session: Session) -> dict[str, Any]:
+    """Delete the downloaded chapters' files, so they can be fetched again.
+
+    Only queued here: `api` mounts the library read-only. Refused while a
+    download runs, because the answer would depend on which of the two reached
+    each chapter first.
+    """
+    found = await session.execute(
+        text("select 1 from series where id = :id"), {"id": series_id}
+    )
+    if found.first() is None:
+        raise HTTPException(status_code=404, detail="series not found")
+    busy = await session.execute(
+        text(
+            """
+            select 1 from job
+             where series_id = :id and state in ('pending', 'leased')
+               and type in ('download_batch', 'download_chapter')
+             limit 1
+            """
+        ),
+        {"id": series_id},
+    )
+    if busy.first() is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="chapters of this series are downloading; wait for them or cancel the queue",
+        )
+    job_id = await repo.enqueue(
+        session,
+        JobType.DELETE_CHAPTERS,
+        {"series_id": series_id},
+        priority=0,
+        series_id=series_id,
+        dedupe_key=f"delete_chapters:{series_id}",
+    )
+    await session.commit()
+    return {"ok": True, "job_id": job_id}
 
 
 @router.post("/{series_id}/auto-download")

@@ -147,6 +147,8 @@ export function useSeriesDetail(id: number) {
     (volumeId: number) => api.downloadVolume(volumeId).then(() => reload()),
     [reload],
   )
+  // Only queued: the job's own event is what reloads the chapter list.
+  const deleteDownloads = useCallback(() => api.deleteDownloads(id), [id])
   const research = useCallback(() => api.research(id), [id])
 
   // Superseding a mapping re-runs chapter discovery against the new source, so
@@ -208,6 +210,7 @@ export function useSeriesDetail(id: number) {
     saveNotes,
     download,
     downloadVolume,
+    deleteDownloads,
     research,
     remap,
   }

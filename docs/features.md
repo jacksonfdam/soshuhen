@@ -230,6 +230,11 @@ A range skips chapters the library already holds. Turn on **Replace downloaded c
 them again from the current source, for instance after moving away from one that served broken pages.
 It needs both a first and a last chapter, and each old file stays until its replacement is complete.
 
+**Delete downloaded chapters**, in the same card, asks first and then removes every downloaded
+chapter's file and sets the chapters back to not downloaded. Reading progress, bookmarks and your
+lists are kept, and so are volumes and files you imported. Nothing downloads again until you ask,
+unless the series downloads new chapters by itself.
+
 The web library is the whole server's: a series only someone else follows shows their avatar and
 name under its title. Removing it from here leaves it alone and says so — remove it from their
 profile instead — and removing one you share takes it out of your library only.

@@ -24,6 +24,7 @@ from app.enums import JobType, Lane, types_for
 from app.handlers import (  # noqa: F401
     anime_list_sync,
     chapter_discover,
+    delete_chapters,
     download_batch,
     download_chapter,
     import_files,
