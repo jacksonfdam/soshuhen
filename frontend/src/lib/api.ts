@@ -203,6 +203,8 @@ export interface SeriesChapter {
   available_until: string | null
   /** Marked to come back to. The one mark a chapter keeps here; read is derived from the lists. */
   bookmarked: boolean
+  /** The user's own file, with no source to download it from again. */
+  imported: boolean
   /** Its file is on disk inside the library, so a reader can open it. */
   readable: boolean
 }
@@ -1291,6 +1293,8 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ from_chapter: from ?? null, to_chapter: to ?? null, force }),
     }),
+  deleteDownloads: (id: number) =>
+    request<{ ok: boolean }>(`/api/series/${id}/downloads`, { method: 'DELETE' }),
   downloadVolume: (id: number) =>
     request<{ queued: boolean }>(`/api/volumes/${id}/download`, { method: 'POST' }),
   setListStatus: (id: number, status: ListStatus) =>

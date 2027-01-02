@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
-import { Button, Card, Toggle } from '../../ui'
+import { Button, Card, ConfirmDialog, Toggle } from '../../ui'
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
@@ -19,11 +19,16 @@ export function DownloadControls({
   autoDownload,
   onToggleAutoDownload,
   onDownload,
+  deletable,
+  onDeleteDownloads,
   onQueued,
 }: {
   autoDownload: boolean
   onToggleAutoDownload: (enabled: boolean) => Promise<void>
   onDownload: (from?: number, to?: number, force?: boolean) => Promise<{ queued: number }>
+  /** Downloaded chapters that have a source to come back from. */
+  deletable: number
+  onDeleteDownloads: () => Promise<unknown>
   onQueued: () => void
 }) {
   const [from, setFrom] = useState('')
@@ -34,6 +39,30 @@ export function DownloadControls({
   const [force, setForce] = useState(false)
   // The server refuses this too; an open-ended replace would refetch the series.
   const unbounded = force && !(from.trim() && to.trim())
+
+  const [confirming, setConfirming] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteStatus, setDeleteStatus] = useState<{ text: string; isError: boolean } | null>(null)
+
+  // The job reports through the chapter list, so an empty list is what ends the
+  // "Deleting" message. Left up, it would return with the next download.
+  useEffect(() => {
+    if (deletable === 0) setDeleteStatus((current) => (current?.isError ? current : null))
+  }, [deletable])
+
+  const remove = async () => {
+    setDeleting(true)
+    setDeleteStatus(null)
+    try {
+      await onDeleteDownloads()
+      setDeleteStatus({ text: 'Deleting. The list updates when it is done.', isError: false })
+    } catch (error) {
+      setDeleteStatus({ text: messageOf(error), isError: true })
+    } finally {
+      setDeleting(false)
+      setConfirming(false)
+    }
+  }
 
   const toggle = (checked: boolean) => {
     setAutoDownloadError(null)
@@ -116,6 +145,42 @@ export function DownloadControls({
           </p>
         )}
       </div>
+      {(deletable > 0 || deleteStatus) && (
+        <div className="flex flex-col gap-space-xs border-t border-surface-container-highest/40 pt-space-sm">
+          <Button
+            variant="danger"
+            size="sm"
+            disabled={deletable === 0}
+            onClick={() => setConfirming(true)}
+            className="w-fit"
+          >
+            Delete downloaded chapters
+          </Button>
+          {deleteStatus && (
+            <p className={`font-mono text-label-sm ${deleteStatus.isError ? 'text-error' : 'text-outline'}`}>
+              {deleteStatus.text}
+            </p>
+          )}
+        </div>
+      )}
+      {confirming && (
+        <ConfirmDialog
+          title={`Delete ${deletable} downloaded ${deletable === 1 ? 'chapter' : 'chapters'}?`}
+          consequences={[
+            'Their files are deleted from the server. This cannot be undone.',
+            'The chapters go back to not downloaded.',
+            'Your reading progress, bookmarks and lists are kept.',
+            'Volumes and files you imported yourself are kept.',
+            autoDownload
+              ? 'Auto-download is on, so they download again at the next check.'
+              : 'Nothing downloads again until you queue it.',
+          ]}
+          confirmLabel={deleting ? 'Deleting…' : 'Delete'}
+          busy={deleting}
+          onConfirm={() => void remove()}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
     </Card>
   )
 }
