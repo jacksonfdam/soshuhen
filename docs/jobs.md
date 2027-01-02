@@ -228,6 +228,16 @@ phone copying it gets a 404, and nothing downloads it again. Runs daily on the f
 (`cron_library_audit`, default `30 4 * * *`). When the library holds no archive at all it does
 nothing, because an unmounted volume looks exactly like that.
 
+### `delete_chapters`
+**Payload** `{series_id}` · **Enqueues** `komga_scan`
+
+Deletes the files of a series' downloaded chapters and sets them back to `known`, so they can be
+fetched again. `failed` and `skipped` chapters go back to `known` too. Chapter rows, reading
+positions, bookmarks and list progress are kept; so are imported files, which have no source to come
+back from, volumes, and chapters a download job still names. `komga_book_id` stays on the row, which
+is how `chapter_discover` knows a book Komga still lists was deleted on purpose. Runs in the download
+lane, the only one that writes the library.
+
 ## Adding a job type
 
 1. Add the member to `JobType` in `backend/app/enums.py`.

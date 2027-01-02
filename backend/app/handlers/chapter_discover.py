@@ -199,6 +199,8 @@ async def reconcile_with_komga(session: AsyncSession, series_id: int, slug: str)
     books = await client.books_of_series(komga_series_id)
     reconciled = 0
     for book in books:
+        if book.deleted:
+            continue
         updated = await session.execute(
             text(
                 """
@@ -209,6 +211,9 @@ async def reconcile_with_komga(session: AsyncSession, series_id: int, slug: str)
                    -- them; an offloaded chapter matching by number would
                    -- otherwise come back as downloaded with no file.
                    and state <> 'offloaded'
+                   -- A row that knows this book and has no file had it deleted
+                   -- on purpose, and Komga has not noticed yet.
+                   and (file_path is not null or komga_book_id is distinct from :book_id)
                    and (file_path = :path or file_path like :suffix
                         or (file_path is null and :number = number))
                 """

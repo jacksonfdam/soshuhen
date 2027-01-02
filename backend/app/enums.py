@@ -67,6 +67,7 @@ class JobType(StrEnum):
     IMPORT_FILES = "import_files"
     OFFLOAD = "offload"
     LIBRARY_AUDIT = "library_audit"
+    DELETE_CHAPTERS = "delete_chapters"
 
 
 class Lane(StrEnum):
@@ -95,6 +96,7 @@ _DOWNLOAD_LANE = frozenset(
         JobType.IMPORT_FILES,
         # Offloading deletes from /manga, for the same reason.
         JobType.OFFLOAD,
+        JobType.DELETE_CHAPTERS,
     }
 )
 
