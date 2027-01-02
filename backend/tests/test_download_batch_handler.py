@@ -492,3 +492,130 @@ async def test_a_chapter_being_streamed_is_left_to_the_reader():
         assert handed == 1
     finally:
         stub.close()
+
+
+async def _held_chapter(session, series_id: int, url: str, content: bytes, name: str):
+    from app.config import get_settings
+
+    chapter_id = await _chapter(session, series_id, "1", url)
+    path = get_settings().library_path / "rebirth-monarch-of-the-dead" / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(content)
+    await session.execute(
+        text("update chapter set state = 'downloaded', file_path = :p where id = :id"),
+        {"p": str(path), "id": chapter_id},
+    )
+    await session.commit()
+    return chapter_id, path
+
+
+async def _forced_context(session, chapter_ids: list[int]) -> JobContext:
+    await repo.enqueue(
+        session, JobType.DOWNLOAD_BATCH, {"chapter_ids": chapter_ids, "force": True}
+    )
+    await session.commit()
+    job = await repo.lease(session, types=EVERY_TYPE)
+    await session.commit()
+    return JobContext(session=session, job=job)
+
+
+async def test_force_replaces_the_file_the_row_names():
+    """Same path, so Komga keeps the book - even for a name we did not choose."""
+    stub = Stub(lambda path: (200, "image/jpeg", JPEG))
+    try:
+        url = f"{stub.base_url}/manga/1/chapter/1"
+        source = FakeSource(stub.key, pages={url: [PageRef(url="/p1.jpg")]})
+        install_registry({stub.key: RegisteredSource(source=source, base_url=stub.base_url)})
+        async with get_sessionmaker()() as session:
+            series_id = await _series(session, stub.key)
+            await _catalogue(session, stub.key, stub.base_url)
+            chapter_id, path = await _held_chapter(
+                session, series_id, url, b"corrupt", "imported 001.cbz"
+            )
+            await download_batch.handle(await _forced_context(session, [chapter_id]))
+            await session.commit()
+
+        with zipfile.ZipFile(path) as archive:
+            assert "001.jpg" in archive.namelist()
+        assert [entry.name for entry in path.parent.iterdir()] == [path.name]
+        assert await _states([chapter_id]) == {chapter_id: "downloaded"}
+    finally:
+        stub.close()
+
+
+@pytest.mark.parametrize("refused", [True, False])
+async def test_force_keeps_the_old_file_when_the_source_fails(refused):
+    stub = Stub(lambda path: (404, "text/plain", b"not found"))
+    try:
+        url = f"{stub.base_url}/manga/1/chapter/1"
+        source = FakeSource(
+            stub.key,
+            pages={url: [PageRef(url="/p1.jpg")]},
+            unavailable={url} if refused else set(),
+        )
+        install_registry({stub.key: RegisteredSource(source=source, base_url=stub.base_url)})
+        async with get_sessionmaker()() as session:
+            series_id = await _series(session, stub.key)
+            await _catalogue(session, stub.key, stub.base_url)
+            chapter_id, path = await _held_chapter(session, series_id, url, b"old", "old.cbz")
+            ctx = await _forced_context(session, [chapter_id])
+            with pytest.raises(PermanentError if refused else httpx.HTTPStatusError):
+                await download_batch.handle(ctx)
+            await session.commit()
+
+        assert path.read_bytes() == b"old"
+        assert await _states([chapter_id]) == {chapter_id: "downloaded"}
+    finally:
+        stub.close()
+
+
+async def test_a_retried_force_continues_where_it_stopped():
+    """A lost connection fails the job; the retry must not start over."""
+    hits: list[str] = []
+
+    def router(path):
+        hits.append(path)
+        return 200, "image/jpeg", JPEG
+
+    class DropsOnce(FakeSource):
+        dropped = False
+
+        async def list_pages(self, chapter_url: str, *, language: str = "en"):
+            if chapter_url.endswith("/2") and not self.dropped:
+                self.dropped = True
+                raise httpx.ConnectError("")
+            return await super().list_pages(chapter_url, language=language)
+
+    stub = Stub(router)
+    try:
+        urls = [f"{stub.base_url}/manga/1/chapter/{n}" for n in (1, 2)]
+        source = DropsOnce(
+            stub.key,
+            pages={url: [PageRef(url=f"/c{n}.jpg")] for n, url in enumerate(urls, start=1)},
+        )
+        install_registry({stub.key: RegisteredSource(source=source, base_url=stub.base_url)})
+        async with get_sessionmaker()() as session:
+            series_id = await _series(session, stub.key)
+            await _catalogue(session, stub.key, stub.base_url)
+            first, _ = await _held_chapter(session, series_id, urls[0], b"old", "old.cbz")
+            second = await _chapter(session, series_id, "2", urls[1])
+            ctx = await _forced_context(session, [first, second])
+            with pytest.raises(httpx.ConnectError):
+                await download_batch.handle(ctx)
+            await session.rollback()
+
+            # Leased again through the queue, so the payload is the stored one.
+            await session.execute(
+                text("update job set state = 'pending' where id = :id"), {"id": ctx.job.id}
+            )
+            await session.commit()
+            job = await repo.lease(session, types=EVERY_TYPE)
+            await session.commit()
+            assert job.id == ctx.job.id
+            await download_batch.handle(JobContext(session=session, job=job))
+            await session.commit()
+
+        assert hits == ["/c1.jpg", "/c2.jpg"]
+        assert set((await _states([first, second])).values()) == {"downloaded"}
+    finally:
+        stub.close()

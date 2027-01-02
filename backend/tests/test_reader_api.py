@@ -1,6 +1,7 @@
 """The reader's HTTP surface against a real database and a stub source."""
 
 import asyncio
+import os
 import zipfile
 from decimal import Decimal
 
@@ -176,6 +177,21 @@ async def test_an_archived_chapter_serves_its_pages(client, tmp_path):
     assert response.content == JPEG + b"2"
     assert response.headers["content-type"] == "image/jpeg"
     assert "immutable" in response.headers["cache-control"]
+
+
+async def test_replacing_an_archive_changes_its_revision(client, tmp_path):
+    """Pages are immutable per address, so the address has to change with the file."""
+    path = _cbz(tmp_path / "manga" / "teto" / "c1.cbz", [JPEG + b"1"])
+    async with get_sessionmaker()() as session:
+        series_id = await _series(session)
+        chapter_id = await _chapter(session, series_id, "1", file_path=path, state="downloaded")
+
+    url = f"/api/reader/chapters/{chapter_id}"
+    before = (await client.get(url)).json()["revision"]
+    assert (await client.get(url)).json()["revision"] == before
+    stat = os.stat(path)
+    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000_000))
+    assert (await client.get(url)).json()["revision"] != before
 
 
 async def test_a_page_past_the_end_is_404(client, tmp_path):

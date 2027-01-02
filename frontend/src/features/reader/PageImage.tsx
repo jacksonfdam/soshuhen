@@ -11,11 +11,13 @@ import { Button } from '../../ui'
  */
 export function PageImage({
   chapterId,
+  revision,
   index,
   className,
   eager = false,
 }: {
   chapterId: number
+  revision: string | null
   index: number
   className: string
   eager?: boolean
@@ -42,8 +44,8 @@ export function PageImage({
 
   // The attempt in the query string is what makes a retry a new request: the
   // browser would otherwise answer from its memory of the failure.
-  const url = readerPageUrl(chapterId, index)
-  const src = attempt === 0 ? url : `${url}?attempt=${attempt}`
+  const url = readerPageUrl(chapterId, index, revision)
+  const src = attempt === 0 ? url : `${url}${revision ? '&' : '?'}attempt=${attempt}`
   return (
     <img
       src={src}

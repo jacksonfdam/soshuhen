@@ -226,6 +226,10 @@ have against how many exist, and its current state. Filter by state or by format
 sort by title, by what was updated most recently or by how far along you are, choose a page size,
 choose a range to download, or follow a series.
 
+A range skips chapters the library already holds. Turn on **Replace downloaded chapters** to fetch
+them again from the current source, for instance after moving away from one that served broken pages.
+It needs both a first and a last chapter, and each old file stays until its replacement is complete.
+
 The web library is the whole server's: a series only someone else follows shows their avatar and
 name under its title. Removing it from here leaves it alone and says so — remove it from their
 profile instead — and removing one you share takes it out of your library only.

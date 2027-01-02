@@ -141,6 +141,16 @@ def archive_of(row: ChapterRow) -> Path | None:
     return library_file(row.file_path)
 
 
+def archive_revision(file_path: str | None) -> str | None:
+    """Changes when the archive is replaced; None while the pages are streamed.
+
+    Pages are served as immutable, so a browser that saw a broken page keeps it
+    for a year unless its address changes along with the file.
+    """
+    found = library_file(file_path)
+    return None if found is None else str(found.stat().st_mtime_ns)
+
+
 async def page_count(
     session: AsyncSession, row: ChapterRow
 ) -> tuple[Literal["archive", "stream"], int]:
@@ -343,14 +353,21 @@ async def neighbours(
         found = (await session.execute(text(query), {"s": row.series_id, "n": row.number})).first()
         if found is None:
             return None
-        return {"id": found.id, "number": float(found.number), "title": found.title}
+        return {
+            "id": found.id,
+            "number": float(found.number),
+            "title": found.title,
+            # The reader fetches the next chapter's first pages ahead of time,
+            # at the address that chapter will ask for when it opens.
+            "revision": archive_revision(found.file_path),
+        }
 
     previous = await one(
-        "select id, number, title from chapter"
+        "select id, number, title, file_path from chapter"
         " where series_id = :s and number < :n order by number desc limit 1"
     )
     following = await one(
-        "select id, number, title from chapter"
+        "select id, number, title, file_path from chapter"
         " where series_id = :s and number > :n order by number asc limit 1"
     )
     return previous, following

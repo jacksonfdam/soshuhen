@@ -272,11 +272,11 @@ function ReaderPage({
     const urls: string[] = []
     const last = Math.min(visibleLast + PRELOAD_AHEAD, manifest.page_count - 1)
     for (let index = visibleLast + 1; index <= last; index++) {
-      urls.push(readerPageUrl(manifest.chapter.id, index))
+      urls.push(readerPageUrl(manifest.chapter.id, index, manifest.revision))
     }
     if (manifest.next && manifest.page_count - visibleLast <= PRELOAD_AHEAD) {
       for (let index = 0; index < PRELOAD_AHEAD; index++) {
-        urls.push(readerPageUrl(manifest.next.id, index))
+        urls.push(readerPageUrl(manifest.next.id, index, manifest.next.revision))
       }
     }
     return urls
@@ -323,6 +323,7 @@ function ReaderPage({
       {strip ? (
         <StripView
           chapterId={manifest.chapter.id}
+          revision={manifest.revision}
           pageCount={manifest.page_count}
           scale={prefs.scale}
           width={stripWidth}
@@ -340,6 +341,7 @@ function ReaderPage({
       ) : (
         <PagedView
           chapterId={manifest.chapter.id}
+          revision={manifest.revision}
           group={groups[step] ?? [page]}
           scale={prefs.scale}
           rtl={rtl}

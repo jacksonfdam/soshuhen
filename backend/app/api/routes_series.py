@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -59,6 +59,16 @@ class FromSourceIn(BaseModel):
 class DownloadIn(BaseModel):
     from_chapter: float | None = None
     to_chapter: float | None = None
+    #: Fetch again what the library already holds, and replace it.
+    force: bool = False
+
+    @model_validator(mode="after")
+    def _force_is_bounded(self) -> "DownloadIn":
+        # An empty form means "everything missing", which is harmless. The same
+        # empty form with force would refetch and overwrite the whole series.
+        if self.force and (self.from_chapter is None or self.to_chapter is None):
+            raise ValueError("downloading again needs both a first and a last chapter")
+        return self
 
 
 class AutoDownloadIn(BaseModel):
@@ -897,7 +907,10 @@ async def download_range(series_id: int, body: DownloadIn, session: Session) -> 
     clauses = [
         "series_id = :series_id",
         # offloaded: the device holds it and the user is asking for it back.
-        "state in ('known', 'failed', 'skipped', 'streaming', 'offloaded')",
+        "state in ('known', 'failed', 'skipped', 'streaming', 'offloaded')"
+        if not body.force
+        # Queued and downloading stay out: a job already owns those.
+        else "state in ('known', 'failed', 'skipped', 'streaming', 'offloaded', 'downloaded')",
     ]
     params: dict[str, Any] = {"series_id": series_id}
     if body.from_chapter is not None:
@@ -911,7 +924,7 @@ async def download_range(series_id: int, body: DownloadIn, session: Session) -> 
         text(f"select id from chapter where {' and '.join(clauses)} order by number"), params
     )
     queued = await queue_batches(
-        session, series_id, [row.id for row in result.all()], priority=0
+        session, series_id, [row.id for row in result.all()], priority=0, force=body.force
     )
     await session.commit()
     return {"ok": True, "queued": queued}
